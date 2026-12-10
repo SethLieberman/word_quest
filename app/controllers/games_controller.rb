@@ -23,6 +23,9 @@ class GamesController < ApplicationController
   def wordle_wednesday
   end
 
+  def word_builder
+  end
+
   def read_aloud
     render :read_aloud
   end

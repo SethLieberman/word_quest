@@ -6,7 +6,7 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "script[src=?]", "https://static.cloudflareinsights.com/beacon.min.js", count: 0
-    assert_select ".quest-card", count: 9
+    assert_select ".quest-card", count: 10
     assert_select "a.quest-card[href=?]", word_quest_path, text: /Word Quest/
     assert_select "a.quest-card[href=?]", math_quest_path, text: /Math Quest/
     assert_select "a.quest-card[href=?]", twenty_four_path, text: /24/
@@ -15,7 +15,24 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_select "a.quest-card[href=?]", spot_difference_path, text: /Spot the Difference/
     assert_select "a.quest-card[href=?]", code_breaker_path, text: /Code Breakers/
     assert_select "a.quest-card[href=?]", wordle_wednesday_path, text: /Wordle Wednesday/
+    assert_select "a.quest-card[href=?]", word_builder_path, text: /Word Builder/
     assert_select "a.quest-card[href=?]", fleet_games_path, text: /Fleet Quest/
+  end
+
+  test "shows Word Builder with three labeled columns and accessible feedback" do
+    get word_builder_url
+
+    assert_response :success
+    assert_select "title", "Word Builder | Little parts, big words"
+    assert_select "link[rel='stylesheet'][href*='word_builder']"
+    assert_select "[data-controller='word-builder']"
+    %w[prefix root suffix].each do |part|
+      assert_select "button.builder-slot[data-part=?]", part
+      assert_select ".builder-cards[data-part=?][role='group']", part
+    end
+    assert_select "[data-word-builder-target='feedback'][role='status'][aria-live='polite']"
+    assert_select "input[type='checkbox'][data-word-builder-target='automatic'][checked]"
+    assert_select "a[href=?]", root_path, text: "Choose a quest"
   end
 
   test "shows 24 with two modes and a four-card game board" do

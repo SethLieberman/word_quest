@@ -8,6 +8,27 @@ Spot the Difference at `/spot-the-difference`, and Code Breakers at `/code-break
 Read Aloud is also available in both game navigation menus. Word Quest,
 Math Quest, and Trivia have separate saved progress.
 
+## Word Builder
+
+Open `/word-builder` from the landing page. This third-grade word lab shuffles
+100 unique words without repeats in a game. Use the meaning clue to choose one
+card in each color-coded column: purple **Prefix**, blue **Root**, and orange
+**Suffix**. Drag cards to their matching slots, or click/tap cards (keyboard
+Enter/Space also works). Click a filled slot to remove its card.
+
+Some words use **No prefix** or **No suffix** cards: not every word needs both.
+All examples join without spelling changes. A full build is checked immediately;
+incorrect builds give encouragement, and other words in the bank get their own
+meaning while the player keeps trying to match the clue. Correct parts combine
+into a word with an explanation of the root, affixes, and meaning.
+The next word starts after eight seconds; uncheck **Move on automatically** to
+read at your own pace, or use **Next word** to continue sooner.
+After all 100 words, **Build again** starts a fresh shuffle. Progress lasts for
+the current visit only.
+
+Run `bin/rails test test/controllers/games_controller_test.rb test/system/word_builder_test.rb`
+after changing this game.
+
 ## Web analytics
 
 Optional Cloudflare Web Analytics can show aggregate page views and visitor

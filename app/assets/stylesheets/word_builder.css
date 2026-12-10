@@ -1,0 +1,55 @@
+.word-builder { max-width: 1000px; margin: 0 auto; padding: 45px 24px; }
+.builder-heading { text-align: center; margin-bottom: 30px; }
+.builder-heading .eyebrow { display: block; margin-top: 24px; color: #387563; }
+.builder-heading h1 { width: auto; font-size: clamp(36px, 6vw, 56px); margin: 12px 0; }
+.builder-heading h1 span { color: #387563; }
+.builder-heading > p:last-child { color: #645e73; }
+.builder-board { background: #fff; padding: 30px; border: 1px solid #e3dcec; border-radius: 26px; box-shadow: 0 12px 35px #52436f08; }
+.builder-topline { display: flex; justify-content: space-between; gap: 12px; color: #4b665e; font-weight: 700; }
+.builder-board progress { width: 100%; height: 12px; accent-color: #387563; margin: 16px 0; }
+.builder-clue { text-align: center; background: #f4f8f6; padding: 22px; border-radius: 18px; }
+.builder-clue .eyebrow { display: block; font-size: 11px; color: #387563; }
+.builder-clue h2 { font-size: clamp(20px, 3vw, 27px); line-height: 1.5; margin-top: 12px; }
+#builder-instructions { color: #645e73; font-size: 14px; line-height: 1.7; margin: 22px 0; }
+.builder-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.builder-column { border-radius: 20px; padding: 20px 14px; text-align: center; color: var(--part-ink); background: var(--part-background); }
+.builder-prefix { --part-ink: #59409a; --part-background: #f1eafa; --part-border: #b59cda; }
+.builder-root { --part-ink: #235d85; --part-background: #e7f3fc; --part-border: #8ebada; }
+.builder-suffix { --part-ink: #8b4b17; --part-background: #fff1dd; --part-border: #d8ad75; }
+.builder-column h3 { font-size: 22px; }
+.builder-column > p { min-height: 44px; margin: 10px 0 18px; font-size: 13px; line-height: 1.6; }
+.builder-slot, .builder-card { width: 100%; min-height: 56px; padding: 12px 6px; border-radius: 12px; font: inherit; overflow-wrap: anywhere; color: inherit; }
+.builder-slot { border: 2px dashed var(--part-border); background: #ffffff60; font-weight: 700; }
+.builder-slot.filled { border-style: solid; background: #fff; }
+.builder-cards { display: grid; gap: 12px; margin-top: 24px; }
+.builder-card { border: 1px solid var(--part-border); background: #fff; box-shadow: 0 3px 0 var(--part-border); cursor: grab; font-size: 19px; font-weight: 700; }
+.builder-card[aria-pressed="true"] { background: var(--part-ink); color: #fff; box-shadow: none; }
+.word-builder button:focus-visible, .word-builder input:focus-visible { outline: 3px solid #262133; outline-offset: 4px; }
+.builder-card:disabled, .builder-slot:disabled { opacity: .7; cursor: default; }
+.builder-result { text-align: center; background: #eaf8ef; border-radius: 18px; margin-top: 24px; padding: 20px; color: #245c3e; }
+.builder-joined { font-size: clamp(30px, 6vw, 48px); font-weight: 800; overflow-wrap: anywhere; animation: builder-snap .5s ease-out; }
+.builder-result > p:last-child { margin-top: 12px; line-height: 1.8; }
+.builder-feedback { min-height: 30px; margin-top: 22px; line-height: 1.7; color: #645e73; }
+.builder-feedback.success { color: #245c3e; }
+.builder-feedback.retry { color: #874917; }
+.builder-actions { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; margin-top: 18px; }
+.builder-actions label { display: flex; align-items: center; gap: 8px; color: #645e73; font-size: 13px; line-height: 1.5; }
+.builder-actions input { min-width: 22px; height: 22px; accent-color: #387563; }
+.word-builder [hidden] { display: none; }
+@keyframes builder-snap {
+  from { letter-spacing: .15em; transform: scale(.85); opacity: .2; }
+  to { letter-spacing: normal; transform: scale(1); opacity: 1; }
+}
+@media (max-width: 600px) {
+  .word-builder { padding: 28px 12px; }
+  .builder-board { padding: 18px 10px; }
+  .builder-columns { gap: 7px; }
+  .builder-column { padding: 16px 6px; border-radius: 14px; }
+  .builder-column h3 { font-size: 18px; }
+  .builder-column > p { min-height: 68px; font-size: 12px; }
+  .builder-card { font-size: 16px; }
+  .builder-slot { font-size: 13px; min-height: 66px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .builder-joined { animation: none; }
+}

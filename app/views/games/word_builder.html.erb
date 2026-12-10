@@ -1,0 +1,50 @@
+<% content_for :title, "Word Builder | Little parts, big words" %>
+<% content_for :head do %>
+  <%= stylesheet_link_tag "word_builder", "data-turbo-track": "reload" %>
+<% end %>
+<main class="word-builder" data-controller="word-builder">
+  <header class="builder-heading">
+    <a class="quest-switch" href="<%= root_path %>">Choose a quest</a>
+    <p class="eyebrow">GRADE 3 WORD LAB</p>
+    <h1>Word <span>Builder</span></h1>
+    <p>Little parts. Big discoveries. What can you build?</p>
+  </header>
+  <noscript><p>Please enable JavaScript to play Word Builder.</p></noscript>
+  <section class="builder-board" aria-label="Word building puzzle">
+    <div class="builder-topline">
+      <span data-word-builder-target="round">Word 1 of 100</span>
+      <span data-word-builder-target="score">0 words built</span>
+    </div>
+    <progress data-word-builder-target="progress" max="100" value="0" aria-label="Words built"></progress>
+    <div class="builder-clue">
+      <p class="eyebrow">YOUR MISSION: BUILD A WORD THAT MEANS...</p>
+      <h2 data-word-builder-target="clue" tabindex="-1"></h2>
+    </div>
+    <p id="builder-instructions">Drag one card into each matching slot, or tap a card to place it. Change a card to try again! Some words need a <strong>No prefix</strong> or <strong>No suffix</strong> card.</p>
+    <div class="builder-columns" aria-describedby="builder-instructions">
+      <% [
+        ["prefix", "Prefix", "A beginning that changes the meaning."],
+        ["root", "Root", "The base word at the heart of your word."],
+        ["suffix", "Suffix", "An ending that adds meaning."]
+      ].each do |part, title, description| %>
+        <section class="builder-column builder-<%= part %>" aria-label="<%= title %> column">
+          <h3><%= title %></h3>
+          <p><%= description %></p>
+          <button type="button" class="builder-slot" data-word-builder-target="slot" data-part="<%= part %>" aria-label="<%= title %> slot: empty" data-action="dragover->word-builder#allowDrop drop->word-builder#drop click->word-builder#clearSlot">Drop <%= title.downcase %> here</button>
+          <div class="builder-cards" data-word-builder-target="cards" data-part="<%= part %>" role="group" aria-label="<%= title %> cards"></div>
+        </section>
+      <% end %>
+    </div>
+    <div class="builder-result" data-word-builder-target="result" hidden>
+      <p class="builder-joined" data-word-builder-target="joined" aria-label="Built word"></p>
+      <p data-word-builder-target="explanation"></p>
+    </div>
+    <p class="builder-feedback" data-word-builder-target="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div class="builder-actions">
+      <button type="button" class="check-button" data-word-builder-target="next" data-action="word-builder#nextWord" hidden>Next word</button>
+      <button type="button" class="check-button" data-word-builder-target="replay" data-action="word-builder#startGame" hidden>Build again</button>
+      <label><input type="checkbox" data-word-builder-target="automatic" data-action="word-builder#changeAutomatic" checked> Move on automatically after 8 seconds</label>
+    </div>
+  </section>
+  <p class="quest-home-note">No timers on your thinking. Every word is a little win.</p>
+</main>
