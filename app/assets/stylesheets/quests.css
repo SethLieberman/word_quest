@@ -8,6 +8,7 @@
 .quest-card:hover { transform: translateY(-4px); box-shadow: 0 16px 35px #52436f15; }
 .math-quest-card { background: #f2f7ef; border-color: #dce6d5; }
 .word-builder-card { background: #edf8f5; border-color: #c6e5dc; }
+.crossword-quest-card { background: #fff5e9; border-color: #f0dfc8; }
 .quest-art { font-size: 64px; padding: 12px; }
 .quest-card h2 { font-family: "Manrope", sans-serif; font-size: 30px; }
 .quest-card p { color: #777183; line-height: 1.8; }

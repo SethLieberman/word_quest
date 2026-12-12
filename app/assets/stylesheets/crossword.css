@@ -1,0 +1,36 @@
+.crossword { max-width: 1050px; margin: 0 auto; padding: 40px 24px; }
+.crossword-heading { text-align: center; margin-bottom: 30px; }
+.crossword-heading .eyebrow { justify-content: center; margin-top: 24px; }
+.crossword-heading h1 { width: auto; margin: 12px 0; }
+.crossword-heading > p:last-child { color: #645e73; line-height: 1.7; }
+.crossword-board { padding: 28px; background: #fff; border: 1px solid #e3dcec; border-radius: 22px; }
+.crossword-levels { display: flex; flex-wrap: wrap; gap: 12px; padding: 0; margin: 0; border: 0; min-width: 0; }
+.crossword-levels legend { font-weight: 700; margin-bottom: 12px; }
+.crossword-level { flex: 1 1 120px; padding: 12px; border: 2px solid #d3c9e8; border-radius: 10px; background: #fff; color: #514078; text-align: left; }
+.crossword-level strong, .crossword-level span { display: block; }
+.crossword-level span { margin-top: 5px; font-size: 12px; }
+.crossword-level[aria-pressed="true"] { border-color: #8270bc; background: #f0ecf9; }
+.crossword-instructions { margin: 22px 0; line-height: 1.7; color: #645e73; }
+.crossword-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(210px, 1fr); align-items: start; gap: 24px; }
+.crossword-grid-wrap { max-width: 100%; overflow-x: auto; padding: 4px; }
+.crossword-grid { display: grid; grid-template-columns: repeat(var(--columns), var(--cell-size)); gap: 2px; width: max-content; --cell-size: clamp(36px, 7vw, 46px); }
+.crossword-cell, .crossword-block { width: var(--cell-size); height: var(--cell-size); }
+.crossword-cell { position: relative; }
+.crossword-cell input { width: 100%; height: 100%; border: 1px solid #a69ab8; border-radius: 3px; background: #fff; color: #303143; text-align: center; text-transform: uppercase; font: 700 20px "Manrope", sans-serif; padding: 8px 0 0; }
+.crossword-cell.active input { background: #f0ecf9; }
+.crossword-cell input[aria-invalid="true"] { border: 2px solid #b05d43; background: #fff0e8; }
+.crossword-cell input:focus-visible { outline: 3px solid #665194; outline-offset: 1px; position: relative; z-index: 1; }
+.crossword-number { position: absolute; z-index: 2; top: 2px; left: 3px; color: #514078; font: 700 10px sans-serif; pointer-events: none; }
+.crossword-clues { display: grid; gap: 18px; }
+.crossword-clues h2 { font-size: 18px; color: #514078; }
+.crossword-clues ol { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 5px; }
+.crossword-clue { width: 100%; padding: 9px; border: 1px solid transparent; border-radius: 8px; background: transparent; text-align: left; line-height: 1.5; }
+.crossword-clue[aria-pressed="true"] { border-color: #c5b7df; background: #f0ecf9; }
+.crossword-feedback { min-height: 2em; margin: 20px 0 10px; line-height: 1.6; color: #6d6880; }
+.crossword-feedback.success { color: #245c3e; font-weight: 700; }
+.crossword-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+@media (max-width: 700px) {
+  .crossword { padding: 28px 12px; }
+  .crossword-board { padding: 18px 12px; }
+  .crossword-layout { grid-template-columns: minmax(0, 1fr); }
+}

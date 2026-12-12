@@ -11,7 +11,7 @@ class WordleWednesdayTest < ApplicationSystemTestCase
     assert_selector ".wordle-key", count: 28
     click_link "Choose a quest"
     assert_current_path root_path
-    assert_selector ".quest-card", count: 8
+    assert_selector ".quest-card", count: 11
   end
 
   test "word bank has 143 unique five-letter words and rounds do not repeat until used" do
@@ -55,6 +55,7 @@ class WordleWednesdayTest < ApplicationSystemTestCase
     row = all(".wordle-row").first
     assert_equal %w[correct present absent present absent], row.all(".wordle-tile").map { |tile| tile["class"].split.last }
     assert_text "5 guesses left"
+    assert_text "ALLEY is a word!"
 
     click_button "Get a hint"
     assert_text "Hint: A crunchy fruit."
@@ -66,6 +67,31 @@ class WordleWednesdayTest < ApplicationSystemTestCase
     assert_button "Play another word"
     assert_selector ".wordle-row:nth-child(2) .wordle-tile.correct", count: 5
     assert_selector "#wordle-guess[disabled]"
+  end
+
+  test "unrecognized spellings do not use a guess and correction works with the on-screen keyboard" do
+    visit wordle_wednesday_url
+    page.execute_script("#{controller_script}.answer = {word: 'APPLE', hint: 'A crunchy fruit.'}")
+
+    fill_in "Your five-letter guess", with: "HELLO"
+    click_button "Guess"
+    assert_text "HELLO is a word!"
+    assert_text "5 guesses left"
+
+    fill_in "Your five-letter guess", with: "qzxjq"
+    click_button "Guess"
+    assert_text "We couldn't find that word."
+    assert_text "5 guesses left"
+    assert_field "Your five-letter guess", with: "QZXJQ"
+    assert_selector "#wordle-guess[aria-invalid='true']"
+    assert_selector ".wordle-row:nth-child(2) .wordle-tile[aria-label='Empty']", count: 5
+
+    find(".wordle-key[data-key='BACKSPACE']").click
+    assert_no_selector "#wordle-guess[aria-invalid]"
+    assert_no_text "We couldn't find that word."
+    fill_in "Your five-letter guess", with: "apple"
+    click_button "Guess"
+    assert_text "You got it! APPLE"
   end
 
   test "short guesses do not use a turn and the sixth incorrect guess reveals the word" do

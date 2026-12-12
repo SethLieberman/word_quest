@@ -1,8 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
 import WORDS from "data/wordle_wednesday_words"
+import DICTIONARY from "data/wordle_wednesday_dictionary"
 
 const WORD_LENGTH = 5
 const MAX_GUESSES = 6
+const VALID_GUESSES = new Set([...DICTIONARY, ...WORDS.map(({ word }) => word)])
 
 export default class extends Controller {
   static targets = ["round", "rows", "row", "input", "feedback", "hint", "hintButton", "keyboard", "key", "playAgain"]
@@ -65,6 +67,7 @@ export default class extends Controller {
   sanitizeInput() {
     this.inputTarget.value = this.inputTarget.value.replace(/[^a-z]/gi, "").slice(0, WORD_LENGTH).toUpperCase()
     this.inputTarget.removeAttribute("aria-invalid")
+    this.feedbackTarget.textContent = ""
   }
 
   pressKey(event) {
@@ -75,9 +78,11 @@ export default class extends Controller {
       this.submitGuess()
     } else if (key === "BACKSPACE") {
       this.inputTarget.value = this.inputTarget.value.slice(0, -1)
+      this.sanitizeInput()
       this.inputTarget.focus()
     } else if (this.inputTarget.value.length < WORD_LENGTH) {
       this.inputTarget.value += key
+      this.sanitizeInput()
       this.inputTarget.focus()
     }
   }
@@ -98,9 +103,17 @@ export default class extends Controller {
       this.inputTarget.focus()
       return
     }
+    if (!VALID_GUESSES.has(guess)) {
+      this.inputTarget.setAttribute("aria-invalid", "true")
+      this.feedbackTarget.className = "wordle-feedback retry"
+      this.feedbackTarget.textContent = "We couldn't find that word. Check the spelling and try another word; it won't use a guess."
+      this.inputTarget.focus()
+      return
+    }
 
     this.inputTarget.removeAttribute("aria-invalid")
-    this.feedbackTarget.textContent = ""
+    this.feedbackTarget.className = "wordle-feedback"
+    this.feedbackTarget.textContent = `${guess} is a word! Use the letter clues to keep guessing.`
     const row = this.rowTargets[this.guesses.length]
     const marks = this.markGuess(guess)
     const tiles = [...row.children]

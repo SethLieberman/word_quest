@@ -29,6 +29,26 @@ the current visit only.
 Run `bin/rails test test/controllers/games_controller_test.rb test/system/word_builder_test.rb`
 after changing this game.
 
+## Wordle Wednesday
+
+Five-letter guesses are checked locally against the public-domain ENABLE2K
+word list, created by Mendel Cooper and Alan Beale, plus all game answers.
+Only recognized words use a turn; an unrecognized spelling may still be a
+valid word missing from the list. The dictionary contains the five-letter
+entries extracted and uppercased from
+[ENABLE2K](https://github.com/BartMassey/wordlists/blob/master/enable2k.txt.gz);
+its [source notice](https://github.com/BartMassey/wordlists/blob/master/README-enable2k.txt)
+places the word list in the public domain.
+
+## Crossword Quest
+
+Open `/crossword` from the landing page. Choose Easy, Medium, or Hard, then
+select an across or down clue and type letters into the numbered squares.
+Crossing words share a square. Arrow keys move within the matching direction;
+Backspace clears a square or moves back. Check the puzzle to see empty squares
+and highlight incorrect letters. Players can keep trying or start over.
+Changing levels or leaving the page resets the current puzzle.
+
 ## Web analytics
 
 Optional Cloudflare Web Analytics can show aggregate page views and visitor

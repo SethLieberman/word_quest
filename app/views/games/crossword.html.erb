@@ -1,0 +1,43 @@
+<% content_for :title, "Crossword Quest | Clues and discoveries" %>
+<% content_for :head do %>
+  <%= stylesheet_link_tag "crossword", "data-turbo-track": "reload" %>
+<% end %>
+<main class="crossword" data-controller="crossword">
+  <header class="crossword-heading">
+    <a class="quest-switch" href="<%= root_path %>">Choose a quest</a>
+    <p class="eyebrow">LITTLE CLUES. BIG WORD POWER.</p>
+    <h1>Crossword <span>Quest</span></h1>
+    <p>Read the clues, fill in the letters, and see how the words connect.</p>
+  </header>
+  <noscript><p>Please enable JavaScript to play Crossword Quest.</p></noscript>
+  <section class="crossword-board" aria-label="Crossword puzzle">
+    <fieldset class="crossword-levels">
+      <legend>Pick your level</legend>
+      <% [["easy", "Easy", "5 short words"], ["medium", "Medium", "7 words"], ["hard", "Hard", "9 longer words"]].each do |level, name, description| %>
+        <button type="button" class="crossword-level" data-crossword-target="level" data-level="<%= level %>" data-action="crossword#changeLevel" aria-pressed="<%= level == "easy" %>"><strong><%= name %></strong><span><%= description %></span></button>
+      <% end %>
+    </fieldset>
+    <p class="crossword-instructions" id="crossword-instructions">Choose an across or down clue, then type one letter in each square. Arrow keys move between letters. Use Check my puzzle to see what needs another look. Changing levels starts a fresh puzzle.</p>
+    <div class="crossword-layout">
+      <div class="crossword-grid-wrap" role="region" aria-label="Crossword grid" aria-describedby="crossword-instructions" tabindex="0">
+        <div class="crossword-grid" data-crossword-target="grid"></div>
+      </div>
+      <div class="crossword-clues">
+        <section aria-labelledby="crossword-across-title">
+          <h2 id="crossword-across-title">Across →</h2>
+          <ol data-crossword-target="across"></ol>
+        </section>
+        <section aria-labelledby="crossword-down-title">
+          <h2 id="crossword-down-title">Down ↓</h2>
+          <ol data-crossword-target="down"></ol>
+        </section>
+      </div>
+    </div>
+    <p class="crossword-feedback" data-crossword-target="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div class="crossword-actions">
+      <button type="button" class="check-button" data-action="crossword#check">Check my puzzle</button>
+      <button type="button" class="hint-button" data-action="crossword#reset">Start this puzzle over</button>
+    </div>
+  </section>
+  <p class="quest-home-note">No timers. Take your time and enjoy every discovery.</p>
+</main>

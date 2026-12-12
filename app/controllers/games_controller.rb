@@ -26,6 +26,9 @@ class GamesController < ApplicationController
   def word_builder
   end
 
+  def crossword
+  end
+
   def read_aloud
     render :read_aloud
   end
