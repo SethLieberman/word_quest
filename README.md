@@ -8,6 +8,17 @@ Spot the Difference at `/spot-the-difference`, and Code Breakers at `/code-break
 Read Aloud is also available in both game navigation menus. Word Quest,
 Math Quest, and Trivia have separate saved progress.
 
+## Crossing Quest
+
+Open `/crossing-quest` and use the arrow keys or on-screen controls to cross
+the road. Avoid moving cars and trees; five crossings win the round. Choose Easy
+or Hard, which has faster, denser traffic. Changing levels starts a fresh round;
+restarting keeps the selected level. There are three lives, and traffic gets a
+little faster after each crossing. Pause at any time. Progress lasts only for
+the current visit.
+
+Run `bin/rails test test/system/crossing_quest_test.rb` after changing the game.
+
 ## Word Builder
 
 Open `/word-builder` from the landing page. This third-grade word lab shuffles

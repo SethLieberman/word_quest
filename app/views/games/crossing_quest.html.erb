@@ -1,0 +1,44 @@
+<% content_for :title, "Crossing Quest | Find your way across" %>
+<% content_for :head do %>
+  <%= stylesheet_link_tag "crossing_quest", "data-turbo-track": "reload" %>
+<% end %>
+<main class="crossing-quest" data-controller="crossing-quest" data-action="keydown@window->crossing-quest#keyDown">
+  <header class="crossing-header">
+    <a class="quest-switch" href="<%= root_path %>">← Choose a quest</a>
+    <div class="crossing-heading">
+      <div>
+        <p class="crossing-kicker">A LITTLE STREET-SMART ADVENTURE</p>
+        <h1>Crossing <span>Quest</span></h1>
+        <p>Find a safe path to the park.</p>
+      </div>
+      <span class="crossing-heading-art" aria-hidden="true">🚦</span>
+    </div>
+  </header>
+  <noscript><p>Please enable JavaScript to play Crossing Quest.</p></noscript>
+  <section class="crossing-game" aria-label="Crossing Quest game">
+    <fieldset class="crossing-levels">
+      <legend>Level</legend>
+      <label><input type="radio" name="crossing-level" value="easy" data-crossing-quest-target="level" data-action="change->crossing-quest#changeLevel" checked><span>Easy</span></label>
+      <label><input type="radio" name="crossing-level" value="hard" data-crossing-quest-target="level" data-action="change->crossing-quest#changeLevel"><span>Hard</span></label>
+    </fieldset>
+    <div class="crossing-scoreboard">
+      <div><span>Crossings</span><strong data-crossing-quest-target="score">0 / 5</strong></div>
+      <div><span>Lives</span><strong data-crossing-quest-target="lives">3</strong></div>
+      <div class="crossing-actions">
+        <button type="button" data-crossing-quest-target="pause" data-action="crossing-quest#togglePause" disabled>Pause</button>
+        <button type="button" data-action="crossing-quest#restart">Restart</button>
+      </div>
+    </div>
+    <div class="crossing-stage" data-crossing-quest-target="stage" role="img" tabindex="-1" aria-label="A road with moving traffic between the starting sidewalk and the park"></div>
+    <p class="crossing-status" data-crossing-quest-target="status" role="status" aria-live="polite">Getting the road ready...</p>
+    <div class="crossing-bottom">
+      <p class="crossing-hint">Use the arrow keys or the controls to move.</p>
+      <div class="crossing-pad" role="group" aria-label="Movement controls">
+        <button type="button" class="crossing-up" aria-label="Move up" title="Move up" data-direction="up" data-action="crossing-quest#moveButton">↑</button>
+        <button type="button" class="crossing-left" aria-label="Move left" title="Move left" data-direction="left" data-action="crossing-quest#moveButton">←</button>
+        <button type="button" class="crossing-down" aria-label="Move down" title="Move down" data-direction="down" data-action="crossing-quest#moveButton">↓</button>
+        <button type="button" class="crossing-right" aria-label="Move right" title="Move right" data-direction="right" data-action="crossing-quest#moveButton">→</button>
+      </div>
+    </div>
+  </section>
+</main>

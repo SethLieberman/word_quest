@@ -11,7 +11,7 @@ class WordleWednesdayTest < ApplicationSystemTestCase
     assert_selector ".wordle-key", count: 28
     click_link "Choose a quest"
     assert_current_path root_path
-    assert_selector ".quest-card", count: 11
+    assert_selector ".quest-card", count: 12
   end
 
   test "word bank has 143 unique five-letter words and rounds do not repeat until used" do

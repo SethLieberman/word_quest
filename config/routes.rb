@@ -9,6 +9,7 @@ Rails.application.routes.draw do
   get "wordle-wednesday", to: "games#wordle_wednesday", as: :wordle_wednesday
   get "word-builder", to: "games#word_builder", as: :word_builder
   get "crossword", to: "games#crossword", as: :crossword
+  get "crossing-quest", to: "games#crossing_quest", as: :crossing_quest
   resources :fleet_games, path: "fleet-quest", only: [ :index, :create, :show ], param: :id do
     member do
       get :state

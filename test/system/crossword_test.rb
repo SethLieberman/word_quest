@@ -11,7 +11,7 @@ class CrosswordTest < ApplicationSystemTestCase
     assert_link "Choose a quest"
     click_link "Choose a quest"
     assert_current_path root_path
-    assert_selector ".quest-card", count: 11
+    assert_selector ".quest-card", count: 12
   end
 
   test "clues, keyboard, checking and reset work at crossings" do

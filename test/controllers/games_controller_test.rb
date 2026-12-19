@@ -6,7 +6,7 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "script[src=?]", "https://static.cloudflareinsights.com/beacon.min.js", count: 0
-    assert_select ".quest-card", count: 11
+    assert_select ".quest-card", count: 12
     assert_select "a.quest-card[href=?]", word_quest_path, text: /Word Quest/
     assert_select "a.quest-card[href=?]", math_quest_path, text: /Math Quest/
     assert_select "a.quest-card[href=?]", twenty_four_path, text: /24/
@@ -17,7 +17,15 @@ class GamesControllerTest < ActionDispatch::IntegrationTest
     assert_select "a.quest-card[href=?]", wordle_wednesday_path, text: /Wordle Wednesday/
     assert_select "a.quest-card[href=?]", word_builder_path, text: /Word Builder/
     assert_select "a.quest-card[href=?]", crossword_path, text: /Crossword Quest/
+    assert_select "a.quest-card[href=?]", crossing_quest_path, text: /Crossing Quest/
     assert_select "a.quest-card[href=?]", fleet_games_path, text: /Fleet Quest/
+  end
+
+  test "shows Crossing Quest" do
+    get crossing_quest_url
+
+    assert_response :success
+    assert_select "h1", "Crossing Quest"
   end
 
   test "shows Crossword Quest with three levels and accessible clues" do
