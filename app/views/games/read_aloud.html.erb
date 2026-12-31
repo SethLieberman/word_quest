@@ -3,23 +3,31 @@
 <% content_for :head do %>
   <%= stylesheet_link_tag "read_aloud", "data-turbo-track": "reload" %>
 <% end %>
-<main class="read-aloud" data-controller="read-aloud">
+<% tv_mode = params[:tv] == "1" %>
+<main class="read-aloud<%= " read-aloud-tv" if tv_mode %>" data-controller="read-aloud<%= " read-aloud-tv-controls" if tv_mode %>"<% if tv_mode %> data-action="keydown@window->read-aloud-tv-controls#navigate click@window->read-aloud-tv-controls#closeSettings"<% end %>>
   <noscript><p class="storage-notice">Please enable JavaScript to practice reading.</p></noscript>
 
   <header class="read-aloud-heading">
     <a href="<%= root_path %>" class="quest-switch">Choose a quest</a>
+    <% if tv_mode %>
+      <a href="<%= read_aloud_path %>" class="quest-switch">Full view</a>
+    <% else %>
+      <a href="<%= read_aloud_path(tv: 1) %>" class="quest-switch">TV view</a>
+    <% end %>
     <span class="eyebrow">SOUND IT OUT. THEN SAY IT.</span>
     <h1>Read <span>along</span></h1>
   </header>
 
+  <div class="read-aloud-controls">
   <details class="reading-pairing" data-controller="reading-tv" data-reading-tv-token-value="<%= @pairing_token %>" data-action="reading-word@window->reading-tv#shareWord">
-    <summary>Use a phone as the microphone</summary>
+    <summary><%= tv_mode ? "Connect phone" : "Use a phone as the microphone" %></summary>
     <p>On the TV, open this page at its HTTPS address. Scan this code with an iPhone, then open the link in Safari.</p>
     <div class="reading-pairing-qr"><%= @pairing_qr.html_safe %></div>
     <p>Only share this code with someone you trust. It expires after 30 minutes; reload this page for a new code.</p>
     <p data-reading-tv-target="status" role="status" aria-live="polite">Connecting to phone pairing…</p>
   </details>
 
+  <% if tv_mode %><details class="read-aloud-settings" data-read-aloud-tv-controls-target="settings"><summary>Reading settings</summary><% end %>
   <section class="read-aloud-levels" aria-label="Choose a reading level">
     <% [
       ["beginner", "Beginning words"], ["families", "Word families"],
@@ -36,6 +44,8 @@
     <button type="button" class="read-aloud-level" data-mode="read" data-read-aloud-target="mode" data-action="read-aloud#chooseMode" aria-pressed="true">Read together</button>
     <button type="button" class="read-aloud-level" data-mode="build" data-read-aloud-target="mode" data-action="read-aloud#chooseMode" aria-pressed="false">Build from sounds</button>
   </section>
+  <% if tv_mode %></details><% end %>
+  </div>
 
   <p class="read-aloud-audio-note">Browser sound examples are approximate. Ask an adult to model short, clear sounds without adding an extra “uh.” Hear the whole word to check how it sounds.</p>
   <p class="read-aloud-unsupported" data-read-aloud-target="audioNotice" hidden>Audio is not available in this browser. You can still build words and practice reading with an adult.</p>

@@ -1,6 +1,16 @@
 require "test_helper"
 
 class GamesControllerTest < ActionDispatch::IntegrationTest
+  test "Read Aloud offers a separate TV view with phone pairing" do
+    get read_aloud_url
+    assert_select "a[href=?]", read_aloud_path(tv: 1), text: "TV view"
+    get read_aloud_url(tv: 1)
+    assert_response :success
+    assert_select "main.read-aloud-tv[data-controller='read-aloud read-aloud-tv-controls']"
+    assert_select "a[href=?]", read_aloud_path, text: "Full view"
+    assert_select "[data-reading-tv-token-value]"
+  end
+
   test "reading companion pages do not load optional analytics" do
     previous_token = ENV["CLOUDFLARE_WEB_ANALYTICS_TOKEN"]
     original_environment = Rails.method(:env)

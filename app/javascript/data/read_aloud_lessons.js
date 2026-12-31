@@ -50,7 +50,17 @@ const beginner = [
   word("mud", "🟤", "Wet, soft earth."),
   word("nut", "🥜", "A food with a hard shell."),
   word("pin", "📌", "A small pointed tool that holds things in place."),
-  word("tap", "👆", "To touch something lightly.")
+  word("tap", "👆", "To touch something lightly."),
+  word("bag", "👜", "You can carry things in this."),
+  word("cab", "🚕", "A car that takes people places for a fare."),
+  word("cap", "🧢", "A kind of hat."),
+  word("cub", "🐻", "A young bear or lion."),
+  word("den", "🏠", "A cozy home for some animals."),
+  word("fin", "🐟", "A fish uses this to swim."),
+  word("mop", "🧹", "A tool for washing a floor."),
+  word("nap", "😴", "A short sleep during the day."),
+  word("pet", "🐶", "An animal that lives with a family."),
+  word("sit", "🪑", "To rest on a chair.")
 ]
 
 const families = [
@@ -93,6 +103,20 @@ const families = [
     ["hop", "🐇", "To make a little jump."],
     ["mop", "🧹", "A tool for cleaning a wet floor."],
     ["top", "🔝", "The highest part of something."]
+  ]),
+  ...family("ad", [
+    ["dad", "👨", "A friendly name for a father."],
+    ["had", "🧺", "Someone had something before."],
+    ["mad", "😠", "Feeling angry or upset."],
+    ["pad", "📝", "A stack of paper for writing."],
+    ["sad", "😢", "Feeling unhappy."]
+  ]),
+  ...family("et", [
+    ["get", "🙌", "To receive or pick up something."],
+    ["jet", "✈️", "A fast kind of airplane."],
+    ["net", "🥅", "A mesh used to catch a ball."],
+    ["pet", "🐶", "An animal that lives with a family."],
+    ["wet", "💧", "Covered with water."]
   ])
 ]
 
@@ -118,7 +142,17 @@ const blends = [
   word("spot", "🔴", "A small round mark."),
   word("step", "👣", "One movement of your foot when you walk."),
   word("bend", "↪️", "To make something curve or turn."),
-  word("pond", "🏞️", "A small area of still water.")
+  word("pond", "🏞️", "A small area of still water."),
+  word("clam", "🐚", "A shellfish with two shells."),
+  word("clog", "👞", "A kind of shoe."),
+  word("crop", "🌽", "A plant grown for food."),
+  word("flap", "🐦", "To move wings up and down."),
+  word("flat", "📄", "Smooth and level."),
+  word("plan", "📝", "An idea for what to do."),
+  word("slip", "🧊", "To slide by accident."),
+  word("slop", "💦", "To spill liquid over an edge."),
+  word("trap", "🪤", "Something used to catch things."),
+  word("grip", "✊", "To hold on tightly.")
 ]
 
 const digraphs = [
@@ -143,7 +177,17 @@ const digraphs = [
   word("math", "➕", "Learning about numbers and shapes.", ["m", "a", "th"]),
   word("moth", "🦋", "An insect with wings that often flies at night.", ["m", "o", "th"]),
   word("rock", "🪨", "A hard piece of stone.", ["r", "o", "ck"]),
-  word("lock", "🔒", "Something that keeps a door or box closed.", ["l", "o", "ck"])
+  word("lock", "🔒", "Something that keeps a door or box closed.", ["l", "o", "ck"]),
+  word("shin", "🦵", "The front part of your lower leg.", ["sh", "i", "n"]),
+  word("shot", "🏀", "An attempt to put a ball in the goal.", ["sh", "o", "t"]),
+  word("chest", "📦", "A large box with a lid.", ["ch", "e", "s", "t"]),
+  word("chick", "🐥", "A baby chicken.", ["ch", "i", "ck"]),
+  word("chum", "🤝", "Another word for a friend.", ["ch", "u", "m"]),
+  word("thick", "📚", "Having a lot of width from side to side.", ["th", "i", "ck"]),
+  word("thud", "🥁", "A low sound made when something falls.", ["th", "u", "d"]),
+  word("path", "🛤️", "A small way to walk along.", ["p", "a", "th"]),
+  word("neck", "🦒", "The part between your head and shoulders.", ["n", "e", "ck"]),
+  word("pack", "🎒", "To put things into a bag.", ["p", "a", "ck"])
 ]
 
 const silentWords = [
@@ -168,6 +212,16 @@ const silentWords = [
   silentE("lime", "🍋‍🟩", "A green citrus fruit.", null),
   silentE("fine", "👍", "Doing well or feeling okay.", "fin"),
   silentE("cone", "🍦", "A pointed holder for ice cream.", "con"),
+  silentE("cake", "🎂", "A sweet treat often served at a party.", null),
+  silentE("make", "🛠️", "To create something.", null),
+  silentE("game", "🎲", "An activity people play.", null),
+  silentE("wave", "👋", "To move your hand to say hello.", null),
+  silentE("bike", "🚲", "A vehicle with two wheels and pedals.", null),
+  silentE("dive", "🏊", "To jump into water head first.", null),
+  silentE("five", "🖐️", "The number after four.", null),
+  silentE("bone", "🦴", "A hard part inside your body.", null),
+  silentE("note", "📝", "A short written message.", "not"),
+  silentE("pole", "🎏", "A long, thin upright post.", null),
   silentE("tube", "🧪", "A long hollow container.", "tub")
 ]
 
@@ -191,7 +245,17 @@ const sentences = [
   ["The moth is in the shed.", "🦋", "Find the words with th and sh."],
   ["I can shut the gate.", "🚪", "Which word ends with a silent e?"],
   ["The kite is in a tree.", "🪁", "Ask an adult about ee in tree."],
-  ["I can bake a cake.", "🍰", "Find the two words with silent e."]
+  ["I can bake a cake.", "🍰", "Find the two words with silent e."],
+  ["The sun is hot.", "☀️", "What is hot?"],
+  ["A dog has a ball.", "🐕", "What does the dog have?"],
+  ["I see a red bus.", "🚌", "What color is the bus?"],
+  ["The pig is in mud.", "🐖", "Where is the pig?"],
+  ["We can hop and skip.", "🐇", "What can we do?"],
+  ["The hen has an egg.", "🥚", "What does the hen have?"],
+  ["A fish can swim.", "🐟", "What can a fish do?"],
+  ["I put on my hat.", "🎩", "What did I put on?"],
+  ["The cat sat on a mat.", "🐈", "Where did the cat sit?"],
+  ["The duck is in the pond.", "🦆", "Where is the duck?"]
 ].map(([text, emoji, clue]) => ({
   text, emoji, clue,
   units: text.split(" ").map((letters) => ({ letters, sound: null }))
@@ -218,7 +282,17 @@ const easyWords = [
   ["monkey", "🐒", "An animal that can climb and has a long tail."],
   ["rabbit", "🐇", "A small furry animal with long ears."],
   ["silver", "🥈", "A shiny gray metal, or a color like that metal."],
-  ["turtle", "🐢", "A slow animal with a hard shell."]
+  ["turtle", "🐢", "A slow animal with a hard shell."],
+  ["pencil", "✏️", "A tool for writing or drawing."],
+  ["puzzle", "🧩", "A game with pieces that fit together."],
+  ["cookie", "🍪", "A small sweet baked treat."],
+  ["apples", "🍎", "Round fruits that grow on trees."],
+  ["guitar", "🎸", "A musical instrument with strings."],
+  ["pepper", "🫑", "A vegetable that can be sweet or spicy."],
+  ["pirate", "🏴‍☠️", "A sailor in stories who searches for treasure."],
+  ["puddle", "💧", "A small pool of water on the ground."],
+  ["saddle", "🐎", "A seat placed on a horse for riding."],
+  ["stream", "🏞️", "A small, flowing body of water."]
 ]
 
 const mediumWords = [
@@ -242,7 +316,17 @@ const mediumWords = [
   ["playful", "🎈", "Full of fun and ready to play."],
   ["seashell", "🐚", "A hard shell that once belonged to a sea animal."],
   ["sunshine", "☀️", "The bright light that comes from the sun."],
-  ["treasure", "💎", "Something valuable that people want to find or keep."]
+  ["treasure", "💎", "Something valuable that people want to find or keep."],
+  ["penguin", "🐧", "A bird that swims and cannot fly."],
+  ["popcorn", "🍿", "A snack made from popped corn."],
+  ["sandwich", "🥪", "A filling between slices of bread."],
+  ["squirrel", "🐿️", "A small animal with a bushy tail that climbs trees."],
+  ["starfish", "⭐", "A sea animal with arms shaped like a star."],
+  ["pumpkin", "🎃", "A large orange squash."],
+  ["snowman", "⛄", "A figure made from packed snow."],
+  ["whisper", "🤫", "To speak very softly."],
+  ["tadpole", "🐸", "A young frog that lives in water."],
+  ["lantern", "🏮", "A light carried in a protective case."]
 ]
 
 export const LESSONS = {

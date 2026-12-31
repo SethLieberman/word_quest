@@ -37,6 +37,7 @@ export default class extends Controller {
     this.micCheckAnalyser = null
     this.micCheckFrame = null
     this.level = "beginner"
+    this.roundWords = this.shuffleEntries(this.lesson.entries)
     this.mode = "read"
     this.mastered = new Set()
     this.hintedWords = new Set()
@@ -67,7 +68,16 @@ export default class extends Controller {
   }
 
   get words() {
-    return this.lesson.entries
+    return this.roundWords
+  }
+
+  shuffleEntries(entries) {
+    const shuffled = [...entries]
+    for (let index = shuffled.length - 1; index > 0; index -= 1) {
+      const other = Math.floor(Math.random() * (index + 1))
+      ;[shuffled[index], shuffled[other]] = [shuffled[other], shuffled[index]]
+    }
+    return shuffled
   }
 
   get currentEntry() {
@@ -76,6 +86,7 @@ export default class extends Controller {
 
   chooseLevel(event) {
     this.level = event.currentTarget.dataset.level
+    this.roundWords = this.shuffleEntries(this.lesson.entries)
     this.index = 0
     this.mastered = new Set()
     this.hintedWords = new Set()
@@ -94,6 +105,7 @@ export default class extends Controller {
   }
 
   restart() {
+    this.roundWords = this.shuffleEntries(this.lesson.entries)
     this.index = 0
     this.mastered = new Set()
     this.hintedWords = new Set()

@@ -3,10 +3,73 @@ require "application_system_test_case"
 class ReadAloudTest < ApplicationSystemTestCase
   Capybara.enable_aria_label = true
 
+  test "new rounds shuffle a copy without changing the lesson bank" do
+    visit read_aloud_url
+    result = page.evaluate_script(<<~JS)
+      (() => {
+        const controller = #{controller_script};
+        const source = controller.lesson.entries.map((entry) => entry.text);
+        const originalRandom = Math.random;
+        try {
+          Math.random = () => 0;
+          controller.restart();
+          const first = controller.words.map((entry) => entry.text);
+          Math.random = () => 0.999999;
+          controller.restart();
+          const second = controller.words.map((entry) => entry.text);
+          return { source, first, second, after: controller.lesson.entries.map((entry) => entry.text) };
+        } finally {
+          Math.random = originalRandom;
+        }
+      })()
+    JS
+    assert_equal result.fetch("source"), result.fetch("after")
+    assert_equal result.fetch("source").sort, result.fetch("first").sort
+    assert_equal result.fetch("source").sort, result.fetch("second").sort
+    refute_equal result.fetch("first"), result.fetch("second")
+    refute_equal result.fetch("first").first, result.fetch("second").first
+  end
+
+  test "each reading level reshuffles on selection and replay but not on activity changes" do
+    visit read_aloud_url
+    report = page.evaluate_script(<<~JS)
+      (() => {
+        const controller = #{controller_script};
+        const originalRandom = Math.random;
+        try {
+          return controller.levelTargets.map((button) => {
+            Math.random = () => 0;
+            controller.chooseLevel({ currentTarget: button });
+            const first = controller.words.map((entry) => entry.text);
+            const source = controller.lesson.entries.map((entry) => entry.text);
+            controller.chooseMode({ currentTarget: { dataset: { mode: 'read' } } });
+            const afterMode = controller.words.map((entry) => entry.text);
+            Math.random = () => 0.999999;
+            controller.restart();
+            const replay = controller.words.map((entry) => entry.text);
+            return { level: button.dataset.level, first, source, afterMode, replay, displayed: controller.currentWord };
+          });
+        } finally {
+          Math.random = originalRandom;
+        }
+      })()
+    JS
+    assert_equal 8, report.length
+    report.each do |round|
+      level = round.fetch("level")
+      assert_equal round.fetch("source").sort, round.fetch("first").sort, level
+      assert_equal round.fetch("source").sort, round.fetch("replay").sort, level
+      assert_equal round.fetch("first"), round.fetch("afterMode"), level
+      assert_equal round.fetch("first").uniq.length, round.fetch("first").length, level
+      refute_equal round.fetch("first").first, round.fetch("replay").first, level
+      assert_equal round.fetch("replay").first, round.fetch("displayed"), level
+    end
+  end
+
   test "users can reach read aloud from the home page and game menus" do
     visit root_url
     find("a.quest-card", text: "Read Aloud").click
-    assert_text "WORD 1 OF 34"
+    assert_text "WORD 1 OF 44"
     click_link "Choose a quest"
     assert_current_path root_path
 
@@ -14,28 +77,54 @@ class ReadAloudTest < ApplicationSystemTestCase
       visit url
       find("nav a[aria-label='Read Aloud']").click
       assert_current_path read_aloud_path
-      assert_text "WORD 1 OF 34"
+      assert_text "WORD 1 OF 44"
     end
   end
 
-  test "beginning words are first and each level has its word bank" do
-    visit read_aloud_url
+  test "TV view keeps main controls compact and supports directional navigation" do
+    visit_ordered_read_aloud
+    click_link "TV view"
+    assert_current_path read_aloud_path(tv: 1)
+    assert_text "WORD 1 OF 44"
+    assert_no_button "Beginning words"
+    assert_no_button "Say it"
+    assert_button "I practiced reading"
+    assert_equal "Connect phone", page.evaluate_script("document.activeElement.textContent.trim()")
+    find("summary", text: "Connect phone").send_keys(:arrow_right)
+    assert_equal "Reading settings", page.evaluate_script("document.activeElement.textContent.trim()")
+    find("summary", text: "Reading settings").send_keys(:enter)
+    assert_button "Beginning words"
+    click_button "Word families"
+    assert_text "WORD 1 OF 36"
+    assert_no_button "Beginning words"
+    assert_equal "Reading settings", page.evaluate_script("document.activeElement.textContent.trim()")
+    find("summary", text: "Reading settings").click
+    click_button "Build from sounds"
+    assert_button "Check my word", disabled: true
+    assert_selector "[data-read-aloud-target='tiles'] button", minimum: 3
+    click_link "Full view"
+    assert_current_path read_aloud_path
+    assert_button "Beginning words"
+  end
 
-    assert_text "WORD 1 OF 34"
+  test "beginning words are first and each level has its word bank" do
+    visit_ordered_read_aloud
+
+    assert_text "WORD 1 OF 44"
     assert_text "bed"
     fill_in "read-aloud-typed-input", with: "bed"
     click_button "Check"
     assert_text "Yes! bed is right."
-    assert_text "WORD 2 OF 34", wait: 3
+    assert_text "WORD 2 OF 44", wait: 3
 
     click_button "Easy words"
-    assert_text "WORD 1 OF 60"
+    assert_text "WORD 1 OF 70"
     click_button "Medium words"
-    assert_text "WORD 1 OF 60"
+    assert_text "WORD 1 OF 70"
   end
 
   test "pictures are optional and hidden again for new readings and activities" do
-    visit read_aloud_url
+    visit_ordered_read_aloud
     assert_no_selector "#read-aloud-picture"
     assert_selector "[data-read-aloud-target='pictureButton'][aria-expanded='false']", text: "Show picture"
     click_button "Show picture"
@@ -46,7 +135,7 @@ class ReadAloudTest < ApplicationSystemTestCase
     click_button "Show picture"
     fill_in "read-aloud-typed-input", with: "bed"
     click_button "Check", exact: true
-    assert_text "WORD 2 OF 34", wait: 3
+    assert_text "WORD 2 OF 44", wait: 3
     assert_no_selector "#read-aloud-picture"
     click_button "Show picture"
     assert_selector "#read-aloud-picture", text: "🐞"
@@ -72,7 +161,7 @@ class ReadAloudTest < ApplicationSystemTestCase
   end
 
   test "curated lessons have complete explicit sound groups and progressive banks" do
-    visit read_aloud_url
+    visit_ordered_read_aloud
     lessons = page.evaluate_async_script(<<~JS)
       const done = arguments[0];
       import("data/read_aloud_lessons").then(({ LESSONS, SOUNDS }) => {
@@ -97,7 +186,7 @@ class ReadAloudTest < ApplicationSystemTestCase
         ])));
       }).catch((error) => done({ error: error.message }));
     JS
-    expected = { "beginner" => 34, "families" => 26, "blends" => 22, "digraphs" => 22, "silent_e" => 22, "sentences" => 20, "easy" => 60, "medium" => 60 }
+    expected = { "beginner" => 44, "families" => 36, "blends" => 32, "digraphs" => 32, "silent_e" => 32, "sentences" => 30, "easy" => 70, "medium" => 70 }
     assert_equal expected.keys.sort, lessons.keys.sort
     expected.each do |id, count|
       assert_equal count, lessons.fetch(id).fetch("count"), id
@@ -106,8 +195,8 @@ class ReadAloudTest < ApplicationSystemTestCase
     end
   end
 
-  test "all one hundred added readings can be completed and shared vocabulary stays unchanged" do
-    visit read_aloud_url
+  test "all readings can be completed and shared vocabulary stays unchanged" do
+    visit_ordered_read_aloud
     stub_speech
     results = page.evaluate_script(<<~JS)
       (() => {
@@ -115,10 +204,10 @@ class ReadAloudTest < ApplicationSystemTestCase
         const results = [];
         for (const level of ["beginner", "families", "blends", "digraphs", "silent_e", "sentences", "easy", "medium"]) {
           controller.level = level;
+          controller.roundWords = controller.shuffleEntries(controller.lesson.entries);
           controller.hintedWords = new Set();
           controller.mode = controller.lesson.phonics ? "build" : "read";
-          const sampleSize = ["easy", "medium"].includes(level) ? 20 : 10;
-          for (let index = controller.words.length - sampleSize; index < controller.words.length; index++) {
+          for (let index = 0; index < controller.words.length; index++) {
             controller.index = index;
             controller.showWord();
             controller.soundOut();
@@ -146,9 +235,10 @@ class ReadAloudTest < ApplicationSystemTestCase
         return results;
       })()
     JS
-    assert_equal 100, results.length
+    assert_equal 346, results.length
+    counts = { "beginner" => 44, "families" => 36, "blends" => 32, "digraphs" => 32, "silent_e" => 32, "sentences" => 30, "easy" => 70, "medium" => 70 }
     results.group_by { |result| result.fetch("level") }.each do |level, entries|
-      assert_equal ["easy", "medium"].include?(level) ? 20 : 10, entries.length
+      assert_equal counts.fetch(level), entries.length
       entries.each do |entry|
         assert entry.fetch("completed"), entry.fetch("text")
         assert_equal entry.fetch("text"), entry.fetch("blend")
@@ -164,9 +254,9 @@ class ReadAloudTest < ApplicationSystemTestCase
   end
 
   test "word families highlight the changing letter and keep their ending" do
-    visit read_aloud_url
+    visit_ordered_read_aloud
     click_button "Word families"
-    assert_text "WORD 1 OF 26"
+    assert_text "WORD 1 OF 36"
     assert_selector "[data-read-aloud-target='word'] .is-changing", text: "c"
     assert_selector ".read-aloud-family-word", count: 4
     click_button "Practice mat"
@@ -175,11 +265,11 @@ class ReadAloudTest < ApplicationSystemTestCase
     assert_selector ".read-aloud-family-word[aria-pressed='true']", text: "mat"
     click_button "I practiced reading"
     assert_text "1 practiced"
-    assert_text "WORD 4 OF 26", wait: 3
+    assert_text "WORD 4 OF 36", wait: 3
   end
 
   test "building supports wrong guesses tile returns digraphs and silent e" do
-    visit read_aloud_url
+    visit_ordered_read_aloud
     click_button "Build from sounds"
     assert_no_selector "[data-read-aloud-target='word']"
     assert_selector "[data-read-aloud-target='slots'] button", count: 3
@@ -187,7 +277,7 @@ class ReadAloudTest < ApplicationSystemTestCase
     %w[a b d].each { |letters| click_button "Add #{letters}", exact: true }
     click_button "Check my word"
     assert_text "Keep trying!"
-    assert_text "WORD 1 OF 34"
+    assert_text "WORD 1 OF 44"
     click_button "Return a from group 1"
     assert_button "Add a", disabled: false
     click_button "A little hint"
@@ -197,7 +287,7 @@ class ReadAloudTest < ApplicationSystemTestCase
     click_button "Add d", exact: true
     click_button "Check my word"
     assert_text "Yes! bed is right."
-    assert_text "WORD 2 OF 34", wait: 3
+    assert_text "WORD 2 OF 44", wait: 3
 
     click_button "Two-letter sounds"
     assert_selector "[data-read-aloud-target='slots'] button", count: 3
@@ -214,7 +304,7 @@ class ReadAloudTest < ApplicationSystemTestCase
   end
 
   test "repeated letter tiles are distinct and hints never reuse a tile" do
-    visit read_aloud_url
+    visit_ordered_read_aloud
     page.execute_script(<<~JS)
       const controller = #{controller_script};
       controller.words[0] = {
@@ -236,7 +326,7 @@ class ReadAloudTest < ApplicationSystemTestCase
   end
 
   test "guided audio highlights digraphs and silent e without speaking the final e" do
-    visit read_aloud_url
+    visit_ordered_read_aloud
     stub_speech
     click_button "Two-letter sounds"
     click_button "Hear & blend"
@@ -262,26 +352,26 @@ class ReadAloudTest < ApplicationSystemTestCase
   end
 
   test "changing activities cancels playback and pending advancement" do
-    visit read_aloud_url
+    visit_ordered_read_aloud
     stub_speech
     click_button "Hear & blend"
     page.execute_script("window.oldSpeech = window.readingSpeech.queue[0]")
     click_button "Blends"
     page.execute_script("window.oldSpeech.onstart()")
     assert_no_selector ".is-speaking"
-    assert_text "WORD 1 OF 22"
+    assert_text "WORD 1 OF 32"
     click_button "I practiced reading"
     click_button "Build from sounds"
-    assert_text "WORD 1 OF 22"
+    assert_text "WORD 1 OF 32"
     assert_selector "[data-read-aloud-target='slots'] button", count: 4
     # Wait beyond the old advancement delay to prove it was canceled.
     page.evaluate_async_script("const done = arguments[0]; setTimeout(() => done(true), 1600)")
-    assert_text "WORD 1 OF 22"
+    assert_text "WORD 1 OF 32"
     assert_equal [], speech_texts
   end
 
   test "reconnecting resets the selected controls and ignores old speech callbacks" do
-    visit read_aloud_url
+    visit_ordered_read_aloud
     stub_speech
     click_button "Silent e"
     click_button "Hear & blend"
@@ -293,7 +383,7 @@ class ReadAloudTest < ApplicationSystemTestCase
     JS
     assert_selector "[data-level='beginner'][aria-pressed='true']"
     assert_selector "[data-mode='read'][aria-pressed='true']"
-    assert_text "WORD 1 OF 34"
+    assert_text "WORD 1 OF 44"
     click_button "Hear & blend"
     page.execute_script("window.oldSpeech.onstart()")
     assert_no_selector ".is-speaking"
@@ -302,7 +392,7 @@ class ReadAloudTest < ApplicationSystemTestCase
   end
 
   test "repeated building misses offer a sound hint without losing practice" do
-    visit read_aloud_url
+    visit_ordered_read_aloud
     stub_speech
     click_button "Build from sounds"
     %w[a b d].each { |letters| find_button("Add #{letters}", exact: true).send_keys(:enter) }
@@ -311,7 +401,7 @@ class ReadAloudTest < ApplicationSystemTestCase
     assert_text "Try b in group 1."
     assert_button "A little hint", disabled: true
     assert_button "Return b from group 1"
-    assert_text "WORD 1 OF 34"
+    assert_text "WORD 1 OF 44"
     assert_text "0 practiced"
     assert_equal [ "buh", "eh", "duh", "bed" ], speech_texts
     page.execute_script("window.readingSpeech.queue[0].onstart()")
@@ -321,7 +411,7 @@ class ReadAloudTest < ApplicationSystemTestCase
   end
 
   test "one building hint is shared with automatic hints and survives activity switching" do
-    visit read_aloud_url
+    visit_ordered_read_aloud
     stub_speech
     click_button "Build from sounds"
     click_button "A little hint"
@@ -340,7 +430,7 @@ class ReadAloudTest < ApplicationSystemTestCase
     assert_button "A little hint", disabled: true
     %w[b e d].each { |letters| click_button "Add #{letters}", exact: true }
     click_button "Check my word"
-    assert_text "WORD 2 OF 34", wait: 3
+    assert_text "WORD 2 OF 44", wait: 3
     assert_button "A little hint", disabled: false
 
     click_button "Word families"
@@ -355,10 +445,10 @@ class ReadAloudTest < ApplicationSystemTestCase
   end
 
   test "phrases and sentences read word by word and preserve word boundaries" do
-    visit read_aloud_url
+    visit_ordered_read_aloud
     stub_speech
     click_button "Phrases & sentences"
-    assert_text "READING 1 OF 20"
+    assert_text "READING 1 OF 30"
     assert_button "Build from sounds", disabled: true
     assert_selector "[data-read-aloud-target='word']", text: "a red hat", exact_text: true
     click_button "Hear & blend"
@@ -368,11 +458,11 @@ class ReadAloudTest < ApplicationSystemTestCase
     fill_in "read-aloud-typed-input", with: "aredhat"
     click_button "Check", exact: true
     assert_text "Keep trying!"
-    assert_text "READING 1 OF 20"
+    assert_text "READING 1 OF 30"
     fill_in "read-aloud-typed-input", with: " A   RED HAT! "
     click_button "Check", exact: true
     assert_text "Yes! a red hat is right."
-    assert_text "READING 2 OF 20", wait: 3
+    assert_text "READING 2 OF 30", wait: 3
     click_button "Easy words"
     click_button "Hear & blend"
     assert_equal [ "animal", "animal" ], speech_texts
@@ -380,7 +470,7 @@ class ReadAloudTest < ApplicationSystemTestCase
   end
 
   test "microphone mismatches encourage practice without marking an answer wrong" do
-    visit read_aloud_url
+    visit_ordered_read_aloud
     page.execute_script(<<~JS)
       const controller = #{controller_script};
       controller.RecognitionClass = class {
@@ -394,21 +484,21 @@ class ReadAloudTest < ApplicationSystemTestCase
     page.execute_script("window.readingRecognition.onresult({results: [[{transcript: 'bad'}]]})")
     assert_selector "[data-read-aloud-target='listeningStatus'][data-state='received']"
     assert_text "The microphone may have heard differently."
-    assert_text "WORD 1 OF 34"
+    assert_text "WORD 1 OF 44"
     assert_text "0 practiced"
     assert_no_selector ".is-shake"
     click_button "I practiced reading"
     click_button "I practiced reading"
-    assert_text "WORD 2 OF 34", wait: 3
+    assert_text "WORD 2 OF 44", wait: 3
     assert_text "1 practiced"
     click_button "Say it"
     page.execute_script("window.readingRecognition.onresult({results: [[{transcript: 'BUG!'}]]})")
     assert_text "Yes! bug is right."
-    assert_text "WORD 3 OF 34", wait: 3
+    assert_text "WORD 3 OF 44", wait: 3
   end
 
   test "microphone check shows input activity and stops its stream" do
-    visit read_aloud_url
+    visit_ordered_read_aloud
     page.execute_script(<<~JS)
       const controller = #{controller_script};
       const track = { label: "USB headset microphone", stop() { window.micTrackStopped = true; } };
@@ -441,7 +531,7 @@ class ReadAloudTest < ApplicationSystemTestCase
   end
 
   test "speech errors are visible and practice remains possible without audio" do
-    visit read_aloud_url
+    visit_ordered_read_aloud
     stub_speech
     click_button "Hear & blend"
     page.execute_script("window.readingSpeech.queue[0].onerror({error: 'synthesis-unavailable'})")
@@ -475,7 +565,7 @@ class ReadAloudTest < ApplicationSystemTestCase
   end
 
   test "finishing and restarting preserve the activity and mobile controls fit" do
-    visit read_aloud_url
+    visit_ordered_read_aloud
     page.current_window.resize_to(375, 812)
     click_button "Silent e"
     click_button "Build from sounds"
@@ -486,9 +576,9 @@ class ReadAloudTest < ApplicationSystemTestCase
     JS
     %w[t u b e].each { |letters| click_button "Add #{letters}", exact: true }
     click_button "Check my word"
-    assert_text "ALL 22 READINGS PRACTICED", wait: 3
+    assert_text "ALL 32 READINGS PRACTICED", wait: 3
     click_button "Read them again"
-    assert_text "WORD 1 OF 22"
+    assert_text "WORD 1 OF 32"
     assert_selector "[data-mode='build'][aria-pressed='true']"
     assert_text "0 practiced"
     assert page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")
@@ -501,7 +591,7 @@ class ReadAloudTest < ApplicationSystemTestCase
   end
 
   test "phone pairing ignores old results and stays out of word building" do
-    visit read_aloud_url
+    visit_ordered_read_aloud
     find("summary", text: "Use a phone as the microphone").click
     assert_selector ".reading-pairing-qr svg"
     assert_in_delta 340, page.evaluate_script("document.querySelector('.reading-pairing-qr svg').getBoundingClientRect().width"), 1
@@ -510,7 +600,7 @@ class ReadAloudTest < ApplicationSystemTestCase
       const reader = #{controller_script};
       reader.companionResult(reader.companionRevision - 1, false);
     JS
-    assert_text "WORD 1 OF 34"
+    assert_text "WORD 1 OF 44"
     click_button "Build from sounds"
     assert_nil page.evaluate_script("#{controller_script}.companionState()")
     page.execute_script("#{controller_script}.companionResult(#{controller_script}.companionRevision, true)")
@@ -518,7 +608,7 @@ class ReadAloudTest < ApplicationSystemTestCase
     click_button "Read together"
     page.execute_script("#{controller_script}.companionResult(#{controller_script}.companionRevision, true)")
     assert_text "Well done practicing your reading!"
-    assert_text "WORD 2 OF 34", wait: 3
+    assert_text "WORD 2 OF 44", wait: 3
   end
 
   test "phone matches speech without sending a transcript and supports manual confirmation" do
@@ -713,8 +803,8 @@ class ReadAloudTest < ApplicationSystemTestCase
   end
 
   test "TV distinguishes the next reading from a finished or changed activity" do
-    visit read_aloud_url
-    assert_text "WORD 1 OF 34"
+    visit_ordered_read_aloud
+    assert_text "WORD 1 OF 44"
     result = page.evaluate_script(<<~JS)
       (() => {
         const reader = #{controller_script};
@@ -732,6 +822,16 @@ class ReadAloudTest < ApplicationSystemTestCase
   end
 
   private
+
+  def visit_ordered_read_aloud
+    visit read_aloud_url
+    assert_text "WORD 1 OF 44"
+    page.execute_script(<<~JS)
+      const controller = #{controller_script};
+      controller.shuffleEntries = (entries) => [...entries];
+      controller.restart();
+    JS
+  end
 
   def controller_script
     'window.Stimulus.getControllerForElementAndIdentifier(document.querySelector("[data-controller=\'read-aloud\']"), "read-aloud")'

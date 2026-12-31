@@ -38,6 +38,15 @@ after changing the game.
 
 ## Read Aloud phone microphone
 
+Read Aloud has 346 readings across its eight levels. Each visit, level selection,
+and replay starts a newly shuffled round; switching activities keeps the current
+order. Word-family buttons can revisit a chosen word.
+
+Choose **TV view** in Read Aloud, or open `/read-aloud?tv=1`, for a compact
+layout with directional-key navigation. Reading settings and phone pairing are
+available from their respective controls; **Full view** returns to the standard
+layout. TV and remote behavior should be verified in the target browser.
+
 Open Read Aloud over HTTPS on the TV, expand **Use a phone as the microphone**,
 and scan the code with the iPhone. Open the link in Safari, allow microphone
 access, then start listening for each reading. The phone must stay connected;
@@ -434,19 +443,19 @@ Run the spelling-game system tests after vocabulary changes.
 
 Read Aloud offers eight stages:
 
-1. **Beginning words:** 34 short words with short vowels.
-2. **Word families:** 26 words grouped by the endings `at`, `an`, `en`, `ug`,
-   `it`, `in`, and `op`.
+1. **Beginning words:** 44 short words with short vowels.
+2. **Word families:** 36 words grouped by the endings `at`, `an`, `en`, `ug`,
+   `it`, `in`, `op`, `ad`, and `et`.
    The changing first letter is highlighted; tap a family word to practice it.
-3. **Blends:** 22 words such as stop and frog. Each consonant retains its sound.
-4. **Two-letter sounds:** 22 words with `sh`, `ch`, `th` (as in thin), and `ck`.
+3. **Blends:** 32 words such as stop and frog. Each consonant retains its sound.
+4. **Two-letter sounds:** 32 words with `sh`, `ch`, `th` (as in thin), and `ck`.
    Each pair stays together as one letter group.
-5. **Silent e:** 22 words such as cape and kite. The final e stays quiet,
+5. **Silent e:** 32 words such as cape and kite. The final e stays quiet,
    is highlighted with the long vowel, and is included when building a word.
-6. **Phrases & sentences:** 20 short readings with tap-to-hear words.
+6. **Phrases & sentences:** 30 short readings with tap-to-hear words.
    Helper words such as a, the, I, and is may need adult support.
-7. **Easy words:** 50 six-letter vocabulary words.
-8. **Medium words:** 50 seven- or eight-letter vocabulary words.
+7. **Easy words:** 70 six-letter vocabulary words.
+8. **Medium words:** 70 seven- or eight-letter vocabulary words.
 
 Each round uses the entire selected stage. The extra reading vocabulary lives
 only in Read Aloud lessons; Word Quest's spelling banks are unchanged.
