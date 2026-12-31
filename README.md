@@ -43,10 +43,11 @@ and scan the code with the iPhone. Open the link in Safari, allow microphone
 access, then start listening for each reading. The phone must stay connected;
 the code expires after 30 minutes. Reload the TV page and scan a new code to
 reconnect. The phone can also confirm practice without speech recognition.
-To restart listening for each next word, select **Keep listening for the next
-word** before starting. The microphone stops between words. Choose **Stop
-listening** or clear the setting to stop automatic restarts. Some browsers may
-require another tap to start listening, even with the setting enabled.
+To keep listening for the next word, select **Keep listening for the next word**
+before starting. The microphone may remain on between words. Choose **Stop
+listening** or clear the setting to turn it off. Some browsers may end the
+session or require another tap, even with the setting enabled. Listening also
+stops if the TV does not send the next word within 15 seconds.
 
 Recognition depends on the iPhone browser and can mishear; it does not grade
 pronunciation. The phone shows what it heard after a mismatch and asks the

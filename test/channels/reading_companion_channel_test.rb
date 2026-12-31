@@ -35,6 +35,9 @@ class ReadingCompanionChannelTest < ActionCable::Channel::TestCase
     assert_broadcast_on(ReadingCompanionChannel.broadcasting_for(room), { event: "word", text: "The cat sat.", revision: 2 }) do
       perform :relay, event: "word", text: "The cat sat.", revision: 2
     end
+    assert_broadcast_on(ReadingCompanionChannel.broadcasting_for(room), { event: "unavailable", awaitingNext: true }) do
+      perform :relay, event: "unavailable", awaitingNext: true
+    end
     assert_no_broadcasts(ReadingCompanionChannel.broadcasting_for(room)) do
       perform :relay, event: "word", text: "bed", revision: -1
       perform :relay, event: "transcript", text: "private speech"

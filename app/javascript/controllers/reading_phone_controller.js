@@ -40,6 +40,7 @@ export default class extends Controller {
           this.subscription.perform("relay", { event: "request_word" })
         },
         disconnected: () => {
+          this.clearWaitTimer()
           this.connected = false
           this.current = null
           this.restartAfterNextWord = false
@@ -49,6 +50,7 @@ export default class extends Controller {
           this.statusTarget.textContent = "Disconnected. Trying to reconnect…"
         },
         rejected: () => {
+          this.clearWaitTimer()
           this.connected = false
           this.current = null
           this.restartAfterNextWord = false
@@ -63,12 +65,14 @@ export default class extends Controller {
   }
 
   disconnect() {
+    this.clearWaitTimer()
     this.stopListening()
     this.consumer?.disconnect()
   }
 
   receive(message) {
     if (message.event === "expired") {
+      this.clearWaitTimer()
       this.connected = false
       this.current = null
       this.restartAfterNextWord = false
@@ -77,21 +81,28 @@ export default class extends Controller {
       this.updateButtons()
       this.statusTarget.textContent = "Pairing expired. Scan a new code from the TV."
     } else if (message.event === "unavailable") {
-      this.stopListening()
+      if (!message.awaitingNext || !this.restartAfterNextWord) {
+        this.clearWaitTimer()
+        this.stopListening()
+        this.restartAfterNextWord = false
+        this.continuousArmed = false
+      }
       this.current = null
       this.wordTarget.textContent = "—"
       this.statusTarget.textContent = "Waiting for the next reading on the TV."
       this.updateButtons()
     } else if (message.event === "word") {
       if (this.current?.revision === message.revision && this.current.text === message.text) return
-      this.stopListening()
+      this.clearWaitTimer()
+      const keepSession = this.restartAfterNextWord && this.continuousArmed && this.keepListeningTarget.checked && this.recognition?.continuous
+      if (!keepSession) this.stopListening()
       this.current = { text: message.text, revision: message.revision }
       this.wordTarget.textContent = message.text
-      this.statusTarget.textContent = this.RecognitionClass && window.isSecureContext
+      this.statusTarget.textContent = keepSession ? "Listening now. Read aloud." : this.RecognitionClass && window.isSecureContext
         ? "Ready. Start listening, then read the word."
         : "Speech recognition is unavailable here. You can still choose I read it."
       this.updateButtons()
-      if (this.restartAfterNextWord && this.keepListeningTarget.checked) {
+      if (!keepSession && this.restartAfterNextWord && this.keepListeningTarget.checked) {
         this.restartAfterNextWord = false
         this.listen()
       }
@@ -100,6 +111,7 @@ export default class extends Controller {
 
   toggleListening() {
     if (this.recognition) {
+      this.clearWaitTimer()
       this.restartAfterNextWord = false
       this.continuousArmed = false
       this.keepListeningTarget.checked = false
@@ -113,8 +125,14 @@ export default class extends Controller {
 
   changeKeepListening() {
     if (!this.keepListeningTarget.checked) {
+      this.clearWaitTimer()
       this.restartAfterNextWord = false
       this.continuousArmed = false
+      if (this.recognition?.continuous) {
+        this.stopListening()
+        this.updateButtons()
+        this.statusTarget.textContent = "Listening stopped. Start listening when you are ready."
+      }
     } else if (this.recognition) {
       this.continuousArmed = true
     }
@@ -123,12 +141,14 @@ export default class extends Controller {
   listen() {
     if (!this.current || !this.RecognitionClass || !window.isSecureContext) return
     this.stopListening()
-    const current = this.current
     const recognition = new this.RecognitionClass()
     this.recognition = recognition
     recognition.lang = "en-US"
     recognition.interimResults = false
+    recognition.continuous = this.keepListeningTarget.checked && this.continuousArmed
     recognition.maxAlternatives = 10
+    let nextResultIndex = 0
+    let speechRevision
     recognition.onstart = () => {
       if (this.recognition !== recognition) return
       this.listenTarget.textContent = "Stop listening"
@@ -136,15 +156,29 @@ export default class extends Controller {
       this.statusTarget.textContent = "Listening now. Read aloud."
     }
     recognition.onspeechstart = () => {
-      if (this.recognition === recognition) this.statusTarget.textContent = "Speech detected. Keep reading."
+      if (this.recognition !== recognition) return
+      speechRevision = this.current?.revision ?? null
+      if (this.current) this.statusTarget.textContent = "Speech detected. Keep reading."
     }
     recognition.onresult = (event) => {
-      if (this.recognition !== recognition || this.current !== current) return
-      const result = event.results[0]
+      if (this.recognition !== recognition) return
+      const start = Number.isInteger(event.resultIndex) ? Math.max(event.resultIndex, nextResultIndex) : 0
+      const results = Array.from(event.results).slice(start).filter((result) => result.isFinal !== false)
+      if (results.length === 0) return
+      nextResultIndex = event.results.length
+      const current = this.current
+      if (!current || (speechRevision !== undefined && speechRevision !== current.revision)) {
+        speechRevision = undefined
+        return
+      }
+      speechRevision = undefined
+      const result = results[results.length - 1]
       const matched = result && Array.from(result).some((item) => normalize(item.transcript) === normalize(current.text))
-      this.stopListening()
+      const keepSession = recognition.continuous && this.keepListeningTarget.checked && this.continuousArmed
+      if (!keepSession) this.stopListening()
       if (matched) {
         this.restartAfterNextWord = this.keepListeningTarget.checked && this.continuousArmed
+        if (this.restartAfterNextWord) this.waitForTV()
         this.subscription.perform("relay", { event: "matched", revision: current.revision })
         this.current = null
         this.updateButtons()
@@ -158,6 +192,8 @@ export default class extends Controller {
     }
     recognition.onerror = (event) => {
       if (this.recognition !== recognition) return
+      this.clearWaitTimer()
+      this.restartAfterNextWord = false
       this.continuousArmed = false
       this.stopListening()
       this.statusTarget.textContent = `${recognitionErrors[event.error] || "Could not listen."} Tap Start listening to try again, or choose I read it.`
@@ -165,12 +201,26 @@ export default class extends Controller {
     recognition.onend = () => {
       if (this.recognition !== recognition) return
       this.recognition = null
-      this.continuousArmed = false
       this.listenTarget.textContent = "🎤 Start listening"
       this.listenTarget.setAttribute("aria-pressed", "false")
+      this.updateButtons()
+      if (this.restartAfterNextWord && this.keepListeningTarget.checked && this.continuousArmed) {
+        if (this.current) {
+          this.restartAfterNextWord = false
+          this.listen()
+        } else {
+          this.statusTarget.textContent = "Waiting for the next reading on the TV."
+        }
+        return
+      }
+      this.clearWaitTimer()
+      this.restartAfterNextWord = false
+      this.continuousArmed = false
       this.statusTarget.textContent = "Listening stopped without recognized words. Try again or choose I read it."
     }
     try { recognition.start() } catch (_error) {
+      this.clearWaitTimer()
+      this.restartAfterNextWord = false
       this.continuousArmed = false
       this.stopListening()
       this.statusTarget.textContent = "Could not start listening. Tap Start listening to try again, or choose I read it."
@@ -181,6 +231,7 @@ export default class extends Controller {
     if (!this.current) return
     this.stopListening()
     this.restartAfterNextWord = this.keepListeningTarget.checked && this.continuousArmed
+    if (this.restartAfterNextWord) this.waitForTV()
     this.subscription.perform("relay", { event: "practiced", revision: this.current.revision })
     this.current = null
     this.updateButtons()
@@ -197,8 +248,25 @@ export default class extends Controller {
     this.listenTarget.setAttribute("aria-pressed", "false")
   }
 
+  waitForTV() {
+    this.clearWaitTimer()
+    this.waitTimer = setTimeout(() => {
+      this.waitTimer = null
+      this.restartAfterNextWord = false
+      this.continuousArmed = false
+      this.stopListening()
+      this.updateButtons()
+      this.statusTarget.textContent = "The TV did not send the next word. Listening stopped; reconnect if needed."
+    }, 15000)
+  }
+
+  clearWaitTimer() {
+    clearTimeout(this.waitTimer)
+    this.waitTimer = null
+  }
+
   updateButtons() {
     this.practiceTarget.disabled = !this.connected || !this.current
-    this.listenTarget.disabled = !this.connected || !this.current || !this.RecognitionClass || !window.isSecureContext
+    this.listenTarget.disabled = !this.connected || (!this.current && !this.recognition) || !this.RecognitionClass || !window.isSecureContext
   }
 }

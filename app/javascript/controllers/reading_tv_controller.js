@@ -28,8 +28,9 @@ export default class extends Controller {
 
   shareWord() {
     if (!this.subscription) return
-    const state = this.reader?.companionState()
-    this.subscription.perform("relay", state ? { event: "word", ...state } : { event: "unavailable" })
+    const reader = this.reader
+    const state = reader?.companionState()
+    this.subscription.perform("relay", state ? { event: "word", ...state } : { event: "unavailable", awaitingNext: Boolean(reader?.companionWillAdvance()) })
   }
 
   receive(message) {

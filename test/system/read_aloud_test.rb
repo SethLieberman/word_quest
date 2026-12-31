@@ -621,25 +621,114 @@ class ReadAloudTest < ApplicationSystemTestCase
     page.execute_script("window.phoneRecognition.onresult({ results: [[{ transcript: 'bug' }]] })")
     page.execute_script(<<~JS)
       const phone = window.Stimulus.getControllerForElementAndIdentifier(document.querySelector('[data-controller="reading-phone"]'), 'reading-phone');
-      phone.receive({ event: 'unavailable' });
+      phone.receive({ event: 'unavailable', awaitingNext: true });
+      window.phoneRecognition.onspeechstart();
+      window.phoneRecognition.onresult({ resultIndex: 1, results: [[{ transcript: 'bug' }], [{ transcript: 'bus' }]] });
       phone.receive({ event: 'word', text: 'bus', revision: 3 });
     JS
-    assert_equal 2, page.evaluate_script("window.listeningStarts")
+    assert_equal 1, page.evaluate_script("window.listeningStarts")
     assert_button "Stop listening"
-    page.execute_script("window.phoneRecognition.onresult({ results: [[{ transcript: 'bus' }]] })")
+    page.execute_script("window.phoneRecognition.onresult({ resultIndex: 1, results: [[{ transcript: 'bug' }], [{ transcript: 'bus' }]] })")
+    assert_equal 2, page.evaluate_script("window.phoneMessages.length")
+    page.execute_script("window.phoneRecognition.onresult({ resultIndex: 2, results: [[{ transcript: 'bug' }], [{ transcript: 'bus' }], [{ transcript: 'bus' }]] })")
     assert_equal({ "event" => "matched", "revision" => 3 }, page.evaluate_script("window.phoneMessages.at(-1)"))
     uncheck "Keep listening for the next word"
     page.execute_script(<<~JS)
       const phone = window.Stimulus.getControllerForElementAndIdentifier(document.querySelector('[data-controller="reading-phone"]'), 'reading-phone');
       phone.receive({ event: 'word', text: 'cat', revision: 4 });
     JS
-    assert_equal 2, page.evaluate_script("window.listeningStarts")
+    assert_equal 1, page.evaluate_script("window.listeningStarts")
     assert_button "Start listening"
     check "Keep listening for the next word"
     click_button "Start listening"
     click_button "Stop listening"
     assert_no_checked_field "Keep listening for the next word"
     assert_text "Listening stopped. Start listening when you are ready."
+  end
+
+  test "phone handles an ended continuous session and stops after the last word" do
+    visit read_aloud_phone_url
+    page.execute_script(<<~JS)
+      const phone = window.Stimulus.getControllerForElementAndIdentifier(document.querySelector('[data-controller="reading-phone"]'), 'reading-phone');
+      window.phoneMessages = [];
+      window.listeningStarts = 0;
+      window.listeningAborts = 0;
+      phone.connected = true;
+      phone.subscription = { perform(action, message) { window.phoneMessages.push(message); } };
+      phone.RecognitionClass = class {
+        start() { window.listeningStarts++; window.phoneRecognition = this; this.onstart(); }
+        abort() { window.listeningAborts++; }
+      };
+      phone.receive({ event: 'word', text: 'bed', revision: 1 });
+    JS
+    check "Keep listening for the next word"
+    click_button "Start listening"
+    page.execute_script("window.phoneRecognition.onresult({ resultIndex: 0, results: [[{ transcript: 'bed' }]] })")
+    assert_button "Stop listening", disabled: false
+    page.execute_script("window.phoneRecognition.onend()")
+    page.execute_script(<<~JS)
+      const phone = window.Stimulus.getControllerForElementAndIdentifier(document.querySelector('[data-controller="reading-phone"]'), 'reading-phone');
+      phone.receive({ event: 'unavailable', awaitingNext: true });
+      phone.receive({ event: 'word', text: 'bug', revision: 2 });
+    JS
+    assert_equal 2, page.evaluate_script("window.listeningStarts")
+    page.execute_script("window.phoneRecognition.onresult({ resultIndex: 0, results: [[{ transcript: 'bug' }]] })")
+    page.execute_script(<<~JS)
+      const phone = window.Stimulus.getControllerForElementAndIdentifier(document.querySelector('[data-controller="reading-phone"]'), 'reading-phone');
+      phone.receive({ event: 'unavailable', awaitingNext: false });
+    JS
+    assert_equal 1, page.evaluate_script("window.listeningAborts")
+    assert_button "Start listening", disabled: true
+    assert_text "Waiting for the next reading on the TV."
+  end
+
+  test "phone stops the microphone when the TV does not send the next word" do
+    visit read_aloud_phone_url
+    page.execute_script(<<~JS)
+      const phone = window.Stimulus.getControllerForElementAndIdentifier(document.querySelector('[data-controller="reading-phone"]'), 'reading-phone');
+      window.listeningAborts = 0;
+      phone.connected = true;
+      phone.subscription = { perform() {} };
+      phone.RecognitionClass = class {
+        start() { window.phoneRecognition = this; this.onstart(); }
+        abort() { window.listeningAborts++; }
+      };
+      phone.receive({ event: 'word', text: 'bed', revision: 1 });
+    JS
+    check "Keep listening for the next word"
+    click_button "Start listening"
+    page.execute_script(<<~JS)
+      const originalSetTimeout = window.setTimeout;
+      window.setTimeout = (callback, delay) => {
+        if (delay === 15000) { window.expireReadingWait = callback; return -1; }
+        return originalSetTimeout(callback, delay);
+      };
+      try { window.phoneRecognition.onresult({ resultIndex: 0, results: [[{ transcript: 'bed' }]] }); }
+      finally { window.setTimeout = originalSetTimeout; }
+      window.expireReadingWait();
+    JS
+    assert_equal 1, page.evaluate_script("window.listeningAborts")
+    assert_button "Start listening", disabled: true
+    assert_text "The TV did not send the next word. Listening stopped"
+  end
+
+  test "TV distinguishes the next reading from a finished or changed activity" do
+    visit read_aloud_url
+    assert_text "WORD 1 OF 34"
+    result = page.evaluate_script(<<~JS)
+      (() => {
+        const reader = #{controller_script};
+        reader.companionResult(reader.companionRevision, true);
+        const next = reader.companionWillAdvance();
+        reader.index = reader.words.length - 1;
+        reader.showWord();
+        reader.companionResult(reader.companionRevision, true);
+        const last = reader.companionWillAdvance();
+        reader.mode = 'build';
+        return { next, last, building: reader.companionWillAdvance() };
+      })()
+    JS
+    assert_equal({ "next" => true, "last" => false, "building" => false }, result)
   end
 
   private

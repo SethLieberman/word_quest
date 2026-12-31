@@ -194,6 +194,10 @@ export default class extends Controller {
     return { text: this.currentWord, revision: this.companionRevision }
   }
 
+  companionWillAdvance() {
+    return this.mode === "read" && !this.cardTarget.hidden && this.resolved && this.index < this.words.length - 1
+  }
+
   companionResult(revision, practiced) {
     if (this.mode !== "read" || this.isDone() || revision !== this.companionRevision) return
     this.succeed(practiced)

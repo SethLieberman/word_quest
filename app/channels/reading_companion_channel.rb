@@ -15,8 +15,10 @@ class ReadingCompanionChannel < ApplicationCable::Channel
     end
 
     message = case data["event"]
-    when "request_word", "unavailable"
-      { event: data["event"] }
+    when "request_word"
+      { event: "request_word" }
+    when "unavailable"
+      { event: "unavailable", awaitingNext: data["awaitingNext"] == true }
     when "word"
       text = data["text"]
       revision = data["revision"]
