@@ -11,5 +11,12 @@ module ApplicationCable
       connect
       assert_equal "guest-connection-test", connection.fleet_guest
     end
+
+    test "encrypted reading companion cookies identify a connection" do
+      cookies.encrypted[:reading_companion] = "reader-connection-test"
+      connect
+      assert_equal "reader-connection-test", connection.reading_companion
+      assert_nil connection.fleet_guest
+    end
   end
 end

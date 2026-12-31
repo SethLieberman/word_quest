@@ -1,12 +1,39 @@
 require "test_helper"
 
 class GamesControllerTest < ActionDispatch::IntegrationTest
+  test "reading companion pages do not load optional analytics" do
+    previous_token = ENV["CLOUDFLARE_WEB_ANALYTICS_TOKEN"]
+    original_environment = Rails.method(:env)
+    ENV["CLOUDFLARE_WEB_ANALYTICS_TOKEN"] = "test-token"
+    Rails.define_singleton_method(:env) { ActiveSupport::StringInquirer.new("production") }
+    get root_url
+    assert_select "script[src=?]", "https://static.cloudflareinsights.com/beacon.min.js", count: 1
+    [ read_aloud_url, read_aloud_phone_url ].each do |url|
+      get url
+      assert_response :success
+      assert_select "script[src=?]", "https://static.cloudflareinsights.com/beacon.min.js", count: 0
+      assert_equal "no-referrer", response.headers["Referrer-Policy"]
+      assert_match(/no-store/, response.headers["Cache-Control"])
+    end
+  ensure
+    Rails.define_singleton_method(:env, original_environment) if original_environment
+    ENV["CLOUDFLARE_WEB_ANALYTICS_TOKEN"] = previous_token
+  end
+
+  test "shows Reading Detective" do
+    get reading_detective_url
+
+    assert_response :success
+    assert_select "h1", "Reading Detective"
+  end
+
   test "landing page links to all educational activities" do
     get root_url
 
     assert_response :success
     assert_select "script[src=?]", "https://static.cloudflareinsights.com/beacon.min.js", count: 0
-    assert_select ".quest-card", count: 12
+    assert_select ".quest-card", count: 13
+    assert_select "a.quest-card[href=?]", reading_detective_path, text: /Reading Detective/
     assert_select "a.quest-card[href=?]", word_quest_path, text: /Word Quest/
     assert_select "a.quest-card[href=?]", math_quest_path, text: /Math Quest/
     assert_select "a.quest-card[href=?]", twenty_four_path, text: /24/

@@ -1,4 +1,5 @@
 <% content_for :title, "Read Aloud | Let's sound out words" %>
+<% content_for :private_reading, "true" %>
 <% content_for :head do %>
   <%= stylesheet_link_tag "read_aloud", "data-turbo-track": "reload" %>
 <% end %>
@@ -10,6 +11,14 @@
     <span class="eyebrow">SOUND IT OUT. THEN SAY IT.</span>
     <h1>Read <span>along</span></h1>
   </header>
+
+  <details class="reading-pairing" data-controller="reading-tv" data-reading-tv-token-value="<%= @pairing_token %>" data-action="reading-word@window->reading-tv#shareWord">
+    <summary>Use a phone as the microphone</summary>
+    <p>On the TV, open this page at its HTTPS address. Scan this code with an iPhone, then open the link in Safari.</p>
+    <div class="reading-pairing-qr"><%= @pairing_qr.html_safe %></div>
+    <p>Only share this code with someone you trust. It expires after 30 minutes; reload this page for a new code.</p>
+    <p data-reading-tv-target="status" role="status" aria-live="polite">Connecting to phone pairing…</p>
+  </details>
 
   <section class="read-aloud-levels" aria-label="Choose a reading level">
     <% [

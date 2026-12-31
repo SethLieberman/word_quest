@@ -1,0 +1,49 @@
+.reading-detective { min-height: 100vh; background: #edf5f2; color: #233b3a; font-family: "DM Sans", sans-serif; font-size: 18px; }
+.reading-detective .detective-header { min-height: 76px; padding: 14px max(5%, calc((100% - 1320px) / 2)); display: flex; align-items: center; gap: 30px; background: #fff; border-bottom: 1px solid #d5e6de; }
+.reading-detective .detective-home { font-weight: 700; font-size: 15px; color: #436a62; white-space: nowrap; }
+.reading-detective .detective-brand { font-family: "Manrope", sans-serif; font-size: 19px; font-weight: 800; }
+.detective-brand span { margin-right: 7px; }
+.detective-badge { margin-left: auto; font-size: 11px; font-weight: 800; color: #758c81; }
+.detective-content { max-width: 1320px; margin: auto; padding: 28px 5% 55px; }
+.detective-topline { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
+.reading-detective .detective-eyebrow { color: #428374; font-size: 12px; font-weight: 800; letter-spacing: 0; }
+.reading-detective h1 { width: auto; margin: 4px 0 0; color: #213e39; font-size: 36px; line-height: 1.2; letter-spacing: 0; }
+.detective-grades { display: flex; gap: 8px; padding: 5px; background: #dcebe3; border-radius: 8px; }
+.detective-grades button { min-width: 105px; min-height: 48px; border: 0; border-radius: 5px; background: transparent; color: #46665e; font-weight: 800; }
+.detective-grades button[aria-pressed="true"] { color: #fff; background: #286b5b; }
+.detective-progress { margin-bottom: 10px; color: #547a6d; font-size: 13px; font-weight: 800; }
+.detective-case { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: white; border: 1px solid #d6e5dc; border-radius: 8px; overflow: hidden; box-shadow: 0 12px 35px #234d3910; }
+.detective-story, .detective-question-area { padding: 32px 38px; }
+.detective-story { background: #fff9e9; border-right: 1px solid #eee5cd; }
+.detective-story-top { display: flex; align-items: center; justify-content: space-between; color: #a26d37; font-size: 12px; font-weight: 800; }
+.detective-story-icon { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; background: #f7eac6; font-size: 42px; }
+.reading-detective .detective-story h2 { margin: 14px 0 20px; font: 800 29px/1.2 "Manrope", sans-serif; }
+.detective-passage { max-width: 42ch; font-size: 26px; line-height: 1.55; color: #364942; }
+.reading-detective .detective-question-area h2 { margin: 10px 0 22px; font: 800 26px/1.3 "Manrope", sans-serif; }
+.detective-answers { display: grid; gap: 10px; }
+.detective-answer { display: flex; align-items: center; gap: 15px; min-height: 62px; width: 100%; padding: 10px 16px; border: 2px solid #dbe8e2; border-radius: 6px; background: #fff; text-align: left; font-size: 20px; font-weight: 700; }
+.detective-answer:hover { border-color: #6aa997; background: #f4fbf7; }
+.detective-answer-letter { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 34px; border-radius: 5px; background: #eaf3ed; color: #477363; font-size: 16px; }
+.detective-answer.try-again { border-color: #dcaa73; }
+.detective-answer.correct { border-color: #399071; background: #eaf7ed; }
+.detective-feedback { min-height: 28px; margin: 14px 0 0; color: #3b6859; font-size: 17px; font-weight: 700; line-height: 1.4; }
+.detective-next { min-height: 52px; margin-top: 12px; padding: 10px 24px; border: 0; border-radius: 6px; background: #286b5b; color: white; font-size: 18px; font-weight: 800; }
+.detective-next:hover { background: #1b5144; }
+.reading-detective :is(button, a):focus-visible, .reading-detective :is(button, a):focus { outline: 4px solid #d17b35; outline-offset: 3px; }
+.detective-finish { padding: 42px 24px; border: 1px solid #d6e5dc; border-radius: 8px; background: white; text-align: center; }
+.detective-finish-icon { display: block; font-size: 64px; }
+.reading-detective .detective-finish h2 { margin: 12px 0; font: 800 30px/1.25 "Manrope", sans-serif; }
+.detective-finish p:not(.detective-eyebrow) { margin-bottom: 12px; }
+@media (max-width: 720px) {
+  .reading-detective .detective-header { gap: 15px; padding: 14px 20px; }
+  .detective-badge { display: none; }
+  .detective-content { padding: 24px 20px 45px; }
+  .detective-topline { align-items: start; flex-direction: column; }
+  .reading-detective h1 { font-size: 30px; }
+  .detective-case { grid-template-columns: 1fr; }
+  .detective-story, .detective-question-area { padding: 24px; }
+  .detective-story { border-right: 0; border-bottom: 1px solid #eee5cd; }
+  .detective-story-icon { width: 56px; height: 56px; font-size: 32px; }
+  .detective-passage { font-size: 21px; }
+  .reading-detective .detective-question-area h2 { font-size: 22px; }
+}

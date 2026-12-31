@@ -1,0 +1,48 @@
+<% content_for :title, "Reading Detective | Quest Club" %>
+<% content_for :head do %>
+  <%= stylesheet_link_tag "reading_detective", "data-turbo-track": "reload" %>
+<% end %>
+<main class="reading-detective" data-controller="reading-detective" data-action="keydown->reading-detective#navigate">
+  <header class="detective-header">
+    <a class="detective-home" href="<%= root_path %>">← All quests</a>
+    <div class="detective-brand"><span aria-hidden="true">🔎</span> Reading Detective</div>
+    <span class="detective-badge">THE READING CLUB</span>
+  </header>
+
+  <div class="detective-content">
+    <div class="detective-topline">
+      <div>
+        <p class="detective-eyebrow">A LITTLE MYSTERY FOR YOU</p>
+        <h1>Reading Detective</h1>
+      </div>
+      <div class="detective-grades" role="group" aria-label="Choose a grade">
+        <button type="button" data-reading-detective-target="grade" data-grade="1" data-action="reading-detective#changeGrade" aria-pressed="true">Grade 1</button>
+        <button type="button" data-reading-detective-target="grade" data-grade="2" data-action="reading-detective#changeGrade" aria-pressed="false">Grade 2</button>
+      </div>
+    </div>
+
+    <div class="detective-progress" aria-live="polite" data-reading-detective-target="progress">CASE 1 OF 6</div>
+    <section class="detective-case" data-reading-detective-target="case" aria-labelledby="detective-title">
+      <div class="detective-story">
+        <div class="detective-story-top"><span>CASE FILE</span><span class="detective-story-icon" data-reading-detective-target="icon" aria-hidden="true">🐱</span></div>
+        <h2 id="detective-title" data-reading-detective-target="title"></h2>
+        <p class="detective-passage" data-reading-detective-target="passage"></p>
+      </div>
+      <div class="detective-question-area">
+        <p class="detective-eyebrow">LOOK FOR THE CLUE</p>
+        <h2 data-reading-detective-target="question"></h2>
+        <div class="detective-answers" role="group" aria-label="Answer choices" data-reading-detective-target="answers"></div>
+        <p class="detective-feedback" data-reading-detective-target="feedback" role="status" aria-live="polite"></p>
+        <button class="detective-next" type="button" data-reading-detective-target="next" data-action="reading-detective#nextCase" hidden>Next case →</button>
+      </div>
+    </section>
+    <section class="detective-finish" data-reading-detective-target="finish" hidden>
+      <span class="detective-finish-icon" aria-hidden="true">⭐</span>
+      <p class="detective-eyebrow">ALL CASES CLOSED</p>
+      <h2>Excellent detective work!</h2>
+      <p>You found the clues in all six stories.</p>
+      <button class="detective-next" type="button" data-reading-detective-target="replay" data-action="reading-detective#replay">Play again</button>
+    </section>
+    <noscript><p>JavaScript is needed to play Reading Detective.</p></noscript>
+  </div>
+</main>

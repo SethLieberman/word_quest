@@ -4,6 +4,7 @@ Rails.application.routes.draw do
   get "math-quest", to: "games#math", as: :math_quest
   get "24", to: "games#twenty_four", as: :twenty_four
   get "trivia", to: "games#trivia", as: :trivia
+  get "reading-detective", to: "games#reading_detective", as: :reading_detective
   get "spot-the-difference", to: "games#spot_difference", as: :spot_difference
   get "code-breakers", to: "games#code_breaker", as: :code_breaker
   get "wordle-wednesday", to: "games#wordle_wednesday", as: :wordle_wednesday
@@ -23,6 +24,7 @@ Rails.application.routes.draw do
   mount ActionCable.server => "/cable"
   # Intentionally unlinked from the rest of the site; reached by direct URL only.
   get "read-aloud", to: "games#read_aloud", as: :read_aloud
+  get "read-aloud-phone", to: "games#read_aloud_phone", as: :read_aloud_phone
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

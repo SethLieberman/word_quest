@@ -26,7 +26,7 @@
 
   <body>
     <%= yield %>
-    <% if Rails.env.production? && ENV["CLOUDFLARE_WEB_ANALYTICS_TOKEN"].present? %>
+    <% if Rails.env.production? && ENV["CLOUDFLARE_WEB_ANALYTICS_TOKEN"].present? && !content_for?(:private_reading) %>
       <footer class="traffic-privacy-note">We use privacy-focused analytics to understand site visits. We do not collect names or audio.</footer>
       <%= javascript_include_tag "https://static.cloudflareinsights.com/beacon.min.js",
         type: "module",

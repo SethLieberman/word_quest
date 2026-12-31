@@ -19,6 +19,38 @@ the current visit.
 
 Run `bin/rails test test/system/crossing_quest_test.rb` after changing the game.
 
+## Reading Detective
+
+Open `/reading-detective` for six short reading mysteries each for grades 1 and 2.
+Choose an answer, try again if needed, and use the clue to solve each case.
+Progress lasts for the current visit; switching grades starts that grade over.
+The game supports touch, a keyboard, and directional navigation with Enter/Select
+for compatible TV remotes. Test remote behavior in the target TV browser.
+
+For a Fire Stick on the same network, run Rails bound to the local network, for
+example `bin/rails server -b 0.0.0.0`, and open
+`http://YOUR_COMPUTER_LAN_IP:3000/reading-detective` in Silk. The computer's
+firewall must allow the connection; do not expose the development server to the
+public internet.
+
+Run `bin/rails test test/controllers/games_controller_test.rb test/system/reading_detective_test.rb`
+after changing the game.
+
+## Read Aloud phone microphone
+
+Open Read Aloud over HTTPS on the TV, expand **Use a phone as the microphone**,
+and scan the code with the iPhone. Open the link in Safari, allow microphone
+access, then start listening for each reading. The phone must stay connected;
+the code expires after 30 minutes. Reload the TV page and scan a new code to
+reconnect. The phone can also confirm practice without speech recognition.
+
+Recognition depends on Safari and can mishear; it does not grade pronunciation.
+The browser's speech service may receive audio. This app relays the current
+reading and match result, but not audio or transcripts. The pairing link grants
+control of the reading session, so share it only with someone trusted. Pairing
+requires a working Action Cable backend shared by the app's web processes.
+The optional analytics script is disabled on both Read Aloud pairing pages.
+
 ## Word Builder
 
 Open `/word-builder` from the landing page. This third-grade word lab shuffles

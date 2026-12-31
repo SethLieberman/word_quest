@@ -111,6 +111,7 @@ export default class extends Controller {
   }
 
   showWord() {
+    this.companionRevision = (this.companionRevision || 0) + 1
     this.clearTimers()
     this.stopListening()
     this.stopSpeech()
@@ -181,6 +182,21 @@ export default class extends Controller {
     const noun = this.level === "sentences" ? "READING" : "WORD"
     this.progressTarget.textContent = `${noun} ${this.index + 1} OF ${this.words.length}`
     this.masteredTarget.textContent = `${this.mastered.size} practiced`
+    this.notifyCompanion()
+  }
+
+  notifyCompanion() {
+    this.element.dispatchEvent(new CustomEvent("reading-word", { bubbles: true }))
+  }
+
+  companionState() {
+    if (this.mode !== "read" || this.isDone()) return null
+    return { text: this.currentWord, revision: this.companionRevision }
+  }
+
+  companionResult(revision, practiced) {
+    if (this.mode !== "read" || this.isDone() || revision !== this.companionRevision) return
+    this.succeed(practiced)
   }
 
   renderFamily() {
@@ -557,6 +573,7 @@ export default class extends Controller {
   succeed(practiced = false) {
     if (this.isDone()) return
     this.resolved = true
+    this.notifyCompanion()
     this.stopListening()
     this.stopSpeech()
     this.clearTimers()
@@ -595,6 +612,7 @@ export default class extends Controller {
     this.cardTarget.hidden = true
     this.finishedTarget.hidden = false
     this.progressTarget.textContent = `ALL ${this.words.length} READINGS PRACTICED`
+    this.notifyCompanion()
   }
 
   isDone() {

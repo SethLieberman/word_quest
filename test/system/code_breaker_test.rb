@@ -13,7 +13,7 @@ class CodeBreakerTest < ApplicationSystemTestCase
     assert_button "A little hint", disabled: false
     click_link "Choose a quest"
     assert_current_path root_path
-    assert_selector ".quest-card", count: 12
+    assert_selector ".quest-card", count: 13
   end
 
   test "all ninety puzzles decode correctly and follow their difficulty rules" do
