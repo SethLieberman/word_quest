@@ -24,6 +24,7 @@
 .read-aloud-button:hover { background: #7160ac; }
 .read-aloud-button:disabled { background: #cfc8dc; color: #fff; }
 .read-aloud-mic[aria-pressed="true"] { background: #c0573f; }
+.reading-phone-continuous { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 12px; font-weight: 700; }
 .read-aloud-listening { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 28px; margin: -8px 0 12px; color: #6d6880; }
 .read-aloud-listening::before { content: ""; width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: #a6a2b2; }
 .read-aloud-listening[data-state="listening"] { color: #9b3f36; font-weight: 700; }

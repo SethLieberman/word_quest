@@ -13,9 +13,11 @@
     <p class="read-aloud-stage" data-reading-phone-target="status" role="status" aria-live="polite">Connecting to the TV…</p>
     <p class="read-aloud-word" data-reading-phone-target="word">—</p>
     <div class="read-aloud-actions">
-      <button type="button" class="read-aloud-button read-aloud-mic" data-reading-phone-target="listen" data-action="reading-phone#listen" disabled>🎤 Start listening</button>
+      <button type="button" class="read-aloud-button read-aloud-mic" data-reading-phone-target="listen" data-action="reading-phone#toggleListening" aria-pressed="false" disabled>🎤 Start listening</button>
       <button type="button" class="read-aloud-button" data-reading-phone-target="practice" data-action="reading-phone#practice" disabled>I read it</button>
     </div>
+    <label class="reading-phone-continuous"><input type="checkbox" data-reading-phone-target="keepListening" data-action="change->reading-phone#changeKeepListening"> Keep listening for the next word</label>
+    <p class="read-aloud-audio-note">When selected, the microphone may restart for each word until you stop it. Some browsers may ask you to tap again.</p>
     <p class="read-aloud-audio-note">Speech recognition can mishear and does not score pronunciation. Your browser may send audio to its speech service. No audio or transcript is sent to this game.</p>
   </section>
   <noscript><p>JavaScript is needed to connect to the TV.</p></noscript>

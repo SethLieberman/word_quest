@@ -594,6 +594,54 @@ class ReadAloudTest < ApplicationSystemTestCase
     assert_empty page.evaluate_script("window.phoneMessages")
   end
 
+  test "phone can opt in to listening again for the next word" do
+    visit read_aloud_phone_url
+    page.execute_script(<<~JS)
+      const phone = window.Stimulus.getControllerForElementAndIdentifier(document.querySelector('[data-controller="reading-phone"]'), 'reading-phone');
+      window.phoneMessages = [];
+      window.listeningStarts = 0;
+      phone.connected = true;
+      phone.subscription = { perform(action, message) { window.phoneMessages.push(message); } };
+      phone.RecognitionClass = class {
+        start() { window.listeningStarts++; window.phoneRecognition = this; this.onstart(); }
+        abort() {}
+      };
+      phone.receive({ event: 'word', text: 'bed', revision: 1 });
+    JS
+    check "Keep listening for the next word"
+    assert_equal 0, page.evaluate_script("window.listeningStarts")
+    click_button "I read it"
+    page.execute_script(<<~JS)
+      const phone = window.Stimulus.getControllerForElementAndIdentifier(document.querySelector('[data-controller="reading-phone"]'), 'reading-phone');
+      phone.receive({ event: 'word', text: 'bug', revision: 2 });
+    JS
+    assert_equal 0, page.evaluate_script("window.listeningStarts")
+    click_button "Start listening"
+    assert_button "Stop listening"
+    page.execute_script("window.phoneRecognition.onresult({ results: [[{ transcript: 'bug' }]] })")
+    page.execute_script(<<~JS)
+      const phone = window.Stimulus.getControllerForElementAndIdentifier(document.querySelector('[data-controller="reading-phone"]'), 'reading-phone');
+      phone.receive({ event: 'unavailable' });
+      phone.receive({ event: 'word', text: 'bus', revision: 3 });
+    JS
+    assert_equal 2, page.evaluate_script("window.listeningStarts")
+    assert_button "Stop listening"
+    page.execute_script("window.phoneRecognition.onresult({ results: [[{ transcript: 'bus' }]] })")
+    assert_equal({ "event" => "matched", "revision" => 3 }, page.evaluate_script("window.phoneMessages.at(-1)"))
+    uncheck "Keep listening for the next word"
+    page.execute_script(<<~JS)
+      const phone = window.Stimulus.getControllerForElementAndIdentifier(document.querySelector('[data-controller="reading-phone"]'), 'reading-phone');
+      phone.receive({ event: 'word', text: 'cat', revision: 4 });
+    JS
+    assert_equal 2, page.evaluate_script("window.listeningStarts")
+    assert_button "Start listening"
+    check "Keep listening for the next word"
+    click_button "Start listening"
+    click_button "Stop listening"
+    assert_no_checked_field "Keep listening for the next word"
+    assert_text "Listening stopped. Start listening when you are ready."
+  end
+
   private
 
   def controller_script
