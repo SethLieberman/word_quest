@@ -5,6 +5,16 @@ function normalize(text) {
   return text.toLowerCase().replace(/[^a-z\s]/g, "").trim().replace(/\s+/g, " ")
 }
 
+const recognitionErrors = {
+  "no-speech": "No speech was detected. Move the phone closer, then try again.",
+  "audio-capture": "The microphone is unavailable. Check that another app is not using it, then try again.",
+  "not-allowed": "Microphone access is blocked. Allow it in your browser and iPhone settings.",
+  "service-not-allowed": "The browser's speech service is unavailable or blocked.",
+  "network": "The speech service could not connect. Check the phone's internet connection.",
+  "aborted": "Listening stopped. Try again when you are ready.",
+  "language-not-supported": "English speech recognition is unavailable in this browser."
+}
+
 export default class extends Controller {
   static targets = ["status", "word", "listen", "practice"]
 
@@ -64,6 +74,7 @@ export default class extends Controller {
       this.statusTarget.textContent = "Waiting for the next reading on the TV."
       this.updateButtons()
     } else if (message.event === "word") {
+      if (this.current?.revision === message.revision && this.current.text === message.text) return
       this.stopListening()
       this.current = { text: message.text, revision: message.revision }
       this.wordTarget.textContent = message.text
@@ -82,8 +93,11 @@ export default class extends Controller {
     this.recognition = recognition
     recognition.lang = "en-US"
     recognition.interimResults = false
-    recognition.maxAlternatives = 5
+    recognition.maxAlternatives = 10
     recognition.onstart = () => { this.statusTarget.textContent = "Listening now. Read aloud." }
+    recognition.onspeechstart = () => {
+      if (this.recognition === recognition) this.statusTarget.textContent = "Speech detected. Keep reading."
+    }
     recognition.onresult = (event) => {
       if (this.recognition !== recognition || this.current !== current) return
       const result = event.results[0]
@@ -95,18 +109,21 @@ export default class extends Controller {
         this.updateButtons()
         this.statusTarget.textContent = "Matched! Waiting for the TV…"
       } else {
-        this.statusTarget.textContent = "I may have heard that differently. Try again or choose I read it."
+        const heard = result?.[0]?.transcript?.trim().slice(0, 100)
+        this.statusTarget.textContent = heard
+          ? `I heard “${heard}”. Try again or choose I read it.`
+          : "No words were recognized. Try again or choose I read it."
       }
     }
-    recognition.onerror = () => {
+    recognition.onerror = (event) => {
       if (this.recognition !== recognition) return
       this.stopListening()
-      this.statusTarget.textContent = "Could not listen. Check Safari microphone permission, try again, or choose I read it."
+      this.statusTarget.textContent = `${recognitionErrors[event.error] || "Could not listen. Try again."} You can also choose I read it.`
     }
     recognition.onend = () => {
       if (this.recognition !== recognition) return
       this.recognition = null
-      this.statusTarget.textContent = "Listening stopped. Try again or choose I read it."
+      this.statusTarget.textContent = "Listening stopped without recognized words. Try again or choose I read it."
     }
     try { recognition.start() } catch (_error) {
       this.stopListening()
@@ -127,7 +144,7 @@ export default class extends Controller {
     if (!this.recognition) return
     const recognition = this.recognition
     this.recognition = null
-    recognition.onstart = recognition.onresult = recognition.onerror = recognition.onend = null
+    recognition.onstart = recognition.onspeechstart = recognition.onresult = recognition.onerror = recognition.onend = null
     recognition.abort()
   }
 

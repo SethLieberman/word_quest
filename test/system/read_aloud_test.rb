@@ -504,8 +504,8 @@ class ReadAloudTest < ApplicationSystemTestCase
     visit read_aloud_url
     find("summary", text: "Use a phone as the microphone").click
     assert_selector ".reading-pairing-qr svg"
-    assert_operator page.evaluate_script("document.querySelector('.reading-pairing-qr svg').getBoundingClientRect().width"), :>=, 480
-    assert_operator page.evaluate_script("(() => { const svg = document.querySelector('.reading-pairing-qr svg'); return svg.getBBox().width * svg.getScreenCTM().a })()"), :>=, 420
+    assert_in_delta 340, page.evaluate_script("document.querySelector('.reading-pairing-qr svg').getBoundingClientRect().width"), 1
+    assert_operator page.evaluate_script("(() => { const svg = document.querySelector('.reading-pairing-qr svg'); return svg.getBBox().width * svg.getScreenCTM().a })()"), :>=, 280
     page.execute_script(<<~JS)
       const reader = #{controller_script};
       reader.companionResult(reader.companionRevision - 1, false);
@@ -536,11 +536,22 @@ class ReadAloudTest < ApplicationSystemTestCase
       phone.receive({ event: 'word', text: 'bed', revision: 1 });
     JS
     click_button "Start listening"
+    page.execute_script(<<~JS)
+      const phone = window.Stimulus.getControllerForElementAndIdentifier(document.querySelector('[data-controller="reading-phone"]'), 'reading-phone');
+      phone.receive({ event: 'word', text: 'bed', revision: 1 });
+    JS
+    assert_equal true, page.evaluate_script("window.phoneRecognition === window.Stimulus.getControllerForElementAndIdentifier(document.querySelector('[data-controller=reading-phone]'), 'reading-phone').recognition")
+    assert_equal 10, page.evaluate_script("window.phoneRecognition.maxAlternatives")
+    page.execute_script("window.phoneRecognition.onspeechstart()")
+    assert_text "Speech detected. Keep reading."
     page.execute_script("window.phoneRecognition.onresult({ results: [[{ transcript: 'bad' }]] })")
-    assert_text "I may have heard that differently"
+    assert_text "I heard “bad”"
     assert_empty page.evaluate_script("window.phoneMessages")
     click_button "Start listening"
-    page.execute_script("window.phoneRecognition.onresult({ results: [[{ transcript: 'bed' }]] })")
+    page.execute_script("window.phoneRecognition.onerror({ error: 'no-speech' })")
+    assert_text "No speech was detected"
+    click_button "Start listening"
+    page.execute_script("window.phoneRecognition.onresult({ results: [[{ transcript: 'bad' }, { transcript: 'bed' }]] })")
     assert_text "Matched! Waiting for the TV"
     assert_equal [ { "event" => "matched", "revision" => 1 } ], page.evaluate_script("window.phoneMessages")
     page.execute_script(<<~JS)
@@ -551,6 +562,36 @@ class ReadAloudTest < ApplicationSystemTestCase
     assert_button "Start listening", disabled: true
     click_button "I read it"
     assert_equal({ "event" => "practiced", "revision" => 2 }, page.evaluate_script("window.phoneMessages.at(-1)"))
+  end
+
+  test "phone distinguishes recognition failures and ignores a previous word's result" do
+    visit read_aloud_phone_url
+    page.execute_script(<<~JS)
+      const phone = window.Stimulus.getControllerForElementAndIdentifier(document.querySelector('[data-controller="reading-phone"]'), 'reading-phone');
+      window.phoneMessages = [];
+      phone.connected = true;
+      phone.subscription = { perform(action, message) { window.phoneMessages.push(message); } };
+      phone.RecognitionClass = class {
+        start() { window.phoneRecognition = this; this.onstart(); }
+        abort() {}
+      };
+      phone.receive({ event: 'word', text: 'bed', revision: 1 });
+    JS
+    click_button "Start listening"
+    page.execute_script("window.phoneRecognition.onerror({ error: 'network' })")
+    assert_text "Check the phone's internet connection"
+    click_button "Start listening"
+    page.execute_script("window.phoneRecognition.onerror({ error: 'not-allowed' })")
+    assert_text "Microphone access is blocked"
+    click_button "Start listening"
+    page.execute_script(<<~JS)
+      const oldResult = window.phoneRecognition.onresult;
+      const phone = window.Stimulus.getControllerForElementAndIdentifier(document.querySelector('[data-controller="reading-phone"]'), 'reading-phone');
+      phone.receive({ event: 'word', text: 'bug', revision: 2 });
+      oldResult({ results: [[{ transcript: 'bed' }]] });
+    JS
+    assert_text "bug"
+    assert_empty page.evaluate_script("window.phoneMessages")
   end
 
   private

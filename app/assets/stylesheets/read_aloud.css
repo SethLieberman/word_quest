@@ -2,7 +2,7 @@
 .reading-pairing { margin: 0 auto 24px; padding: 16px; max-width: 600px; border: 1px solid #d9d2e6; border-radius: 8px; background: #fff; line-height: 1.5; }
 .reading-pairing summary { color: #5b4a94; font-weight: 700; cursor: pointer; }
 .reading-pairing p { margin: 12px 0; }
-.reading-pairing-qr svg { display: block; width: min(100%, 500px); height: auto; margin: 12px auto; border: 20px solid #fff; shape-rendering: crispEdges; }
+.reading-pairing-qr svg { display: block; width: min(100%, 340px); height: auto; margin: 12px auto; border: 20px solid #fff; shape-rendering: crispEdges; }
 .read-aloud-heading h1 { font-family: "Manrope", sans-serif; font-size: clamp(30px, 5vw, 44px); margin: 14px 0 26px; }
 .read-aloud-heading h1 span { color: #7160ac; }
 .read-aloud-levels { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }

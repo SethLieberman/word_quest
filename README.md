@@ -44,7 +44,12 @@ access, then start listening for each reading. The phone must stay connected;
 the code expires after 30 minutes. Reload the TV page and scan a new code to
 reconnect. The phone can also confirm practice without speech recognition.
 
-Recognition depends on Safari and can mishear; it does not grade pronunciation.
+Recognition depends on the iPhone browser and can mishear; it does not grade
+pronunciation. The phone shows what it heard after a mismatch and asks the
+browser for multiple alternatives, but the browser decides what it provides.
+Wait for the listening message before reading, keep the phone near the reader,
+and reduce TV volume or other background noise. If recognition reports a
+network or microphone error, check the phone's connection or browser permission.
 The browser's speech service may receive audio. This app relays the current
 reading and match result, but not audio or transcripts. The pairing link grants
 control of the reading session, so share it only with someone trusted. Pairing
