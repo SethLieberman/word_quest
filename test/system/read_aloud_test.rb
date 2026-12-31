@@ -504,6 +504,8 @@ class ReadAloudTest < ApplicationSystemTestCase
     visit read_aloud_url
     find("summary", text: "Use a phone as the microphone").click
     assert_selector ".reading-pairing-qr svg"
+    assert_operator page.evaluate_script("document.querySelector('.reading-pairing-qr svg').getBoundingClientRect().width"), :>=, 480
+    assert_operator page.evaluate_script("(() => { const svg = document.querySelector('.reading-pairing-qr svg'); return svg.getBBox().width * svg.getScreenCTM().a })()"), :>=, 420
     page.execute_script(<<~JS)
       const reader = #{controller_script};
       reader.companionResult(reader.companionRevision - 1, false);

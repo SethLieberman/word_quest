@@ -40,7 +40,7 @@ class GamesController < ApplicationController
   def read_aloud
     @pairing_token = ReadingPairing.create
     @phone_url = "#{read_aloud_phone_url}##{@pairing_token}"
-    @pairing_qr = RQRCode::QRCode.new(@phone_url).as_svg(module_size: 4, use_path: true)
+    @pairing_qr = RQRCode::QRCode.new(@phone_url).as_svg(module_size: 4, use_path: true, viewbox: true)
     render :read_aloud
   end
 
